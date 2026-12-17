@@ -1,0 +1,9 @@
+{
+  "identifier": "services",
+  "description": "Pages externes des services : retour à l'accueil, menu rapide, se fermer soi-même.",
+  "windows": ["app-*"],
+  "remote": {
+    "urls": ["https://*.netflix.com", "https://*.youtube.com", "https://*.primevideo.com", "https://*.amazon.com", "https://*.amazon.fr"]
+  },
+  "permissions": ["allow-go-home", "allow-toggle-menu", "allow-close-current"]
+}

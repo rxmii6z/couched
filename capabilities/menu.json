@@ -1,0 +1,6 @@
+{
+  "identifier": "menu",
+  "description": "Le menu rapide (page locale).",
+  "windows": ["menu"],
+  "permissions": ["allow-open-service", "allow-close-service", "allow-go-home", "allow-toggle-menu", "allow-close-menu"]
+}

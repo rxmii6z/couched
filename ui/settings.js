@@ -1,0 +1,311 @@
+// Couched : réglages du lanceur (panneau de droite) et leur application.
+// Ajouter un réglage : une ligne dans SECTIONS, puis son effet dans apply().
+(() => {
+  const KEY = "couched.settings";
+  const i18n = window.__couchedI18n, { t } = i18n;
+  const $ = (s) => document.querySelector(s);
+  const invoke = async (c, a) => window.__TAURI_INTERNALS__.invoke(c, a);
+  const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text) e.textContent = text; return e; };
+
+  const WALLPAPERS = {
+    night: ["Nuit", "radial-gradient(62vw 65vh at 15% 0%,#23315c 0%,transparent 60%),radial-gradient(47vw 56vh at 100% 100%,#3a1d4d 0%,transparent 55%),#0b0d14"],
+    ocean: ["Océan", "radial-gradient(70vw 80vh at 80% 0%,#0e7490 0%,transparent 60%),radial-gradient(60vw 70vh at 0% 100%,#1e3a8a 0%,transparent 60%),#04121c"],
+    sunset: ["Crépuscule", "linear-gradient(170deg,#1b1035 0%,#5b1f58 45%,#b4453c 80%,#e08a3c 100%)"],
+    forest: ["Forêt", "radial-gradient(70vw 70vh at 20% 10%,#166534 0%,transparent 60%),radial-gradient(60vw 60vh at 100% 100%,#134e4a 0%,transparent 60%),#05130d"],
+    neon: ["Néon", "radial-gradient(50vw 60vh at 0% 20%,#be185d 0%,transparent 60%),radial-gradient(55vw 65vh at 100% 80%,#4338ca 0%,transparent 60%),#0a0614"],
+    ember: ["Braise", "radial-gradient(80vw 70vh at 50% 110%,#9a3412 0%,transparent 65%),#120806"],
+    steel: ["Acier", "linear-gradient(135deg,#334155 0%,#1e293b 45%,#0f172a 100%)"],
+    black: ["Noir", "#000"],
+  };
+  const ACCENTS = ["#ffffff", "#6f8cff", "#22d3ee", "#34d399", "#facc15", "#fb923c", "#f87171", "#f472b6", "#c084fc"];
+  const ONOFF = [["on", "Oui"], ["off", "Non"]];
+  const calm = matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+  // [clé, libellé, type, valeur par défaut, options]
+  const SECTIONS = [
+    ["Fond", [
+      ["dim", "Assombrir", "choice", "0", [["0", "Non"], ["25", "Un peu"], ["50", "Moyen"], ["70", "Beaucoup"]]],
+      ["blur", "Flou", "choice", "0", [["0", "Non"], ["0.6", "Léger"], ["1.6", "Fort"]]],
+      ["wallpaper", "Fond d'écran", "wallpaper", "night"],
+    ]],
+    ["Animations", [
+      ["fx", "Fond animé", "choice", "none", [["none", "Aucun"], ["aurora", "Aurore"], ["stars", "Étoiles"], ["bubbles", "Bulles"], ["snow", "Neige"]]],
+      ["fxSpeed", "Vitesse du fond animé", "choice", "1", [["0.4", "Lente"], ["1", "Normale"], ["2.2", "Rapide"]]],
+      ["focusFx", "Tuile sélectionnée", "choice", "zoom", [["zoom", "Zoom"], ["lift", "Soulevée"], ["pulse", "Pulsation"], ["none", "Aucun effet"]]],
+      ["motion", "Transitions", "choice", calm ? "0" : "150", [["0", "Désactivées"], ["80", "Rapides"], ["150", "Normales"], ["320", "Douces"]]],
+    ]],
+    ["Apparence", [
+      ["accent", "Couleur de sélection", "color", "#ffffff", ACCENTS.map((c) => [c, c])],
+      ["tileStyle", "Style des tuiles", "choice", "color", [["color", "Coloré"], ["glass", "Verre"], ["dark", "Sombre"]]],
+      ["tileSize", "Taille des tuiles", "choice", "19", [["15", "Petite"], ["19", "Normale"], ["22", "Grande"]]],
+      ["corners", "Coins", "choice", "1.2", [["0.2", "Carrés"], ["1.2", "Arrondis"], ["2.6", "Très ronds"]]],
+    ]],
+    ["Accueil", [
+      ["startup", "Lancer Couched au démarrage de Windows", "startup", ""],
+      ["lang", "Langue", "choice", "auto", [["auto", "Automatique"], ["fr", "Français"], ["en", "English"]]],
+      ["title", "Titre", "text", "Couched"],
+      ["subtitle", "Sous-titre", "text", "Démo — test Netflix à la manette"],
+      ["clock", "Horloge", "choice", "hm", [["hm", "Heure"], ["hms", "Avec secondes"], ["off", "Masquée"]]],
+      ["date", "Date", "choice", "off", ONOFF],
+      ["help", "Aide des boutons", "choice", "on", ONOFF],
+      ["show_netflix", "Afficher Netflix", "choice", "on", ONOFF],
+      ["show_prime", "Afficher Prime Video", "choice", "on", ONOFF],
+      ["show_youtube", "Afficher YouTube", "choice", "on", ONOFF],
+    ]],
+    ["Commandes", [
+      ["sound", "Sons de navigation", "choice", "0", [["0", "Non"], ["0.25", "Discrets"], ["0.7", "Forts"]]],
+      ["mouse", "Vitesse de la souris (pavé tactile)", "choice", "100", [["50", "Lente"], ["75", "Assez lente"], ["100", "Normale"], ["150", "Rapide"], ["200", "Très rapide"]]],
+      ["cursor", "Taille du pointeur", "choice", "64", [["40", "Petite"], ["64", "Grande"], ["96", "Énorme"]]],
+      ["buttons", "Boutons affichés", "choice", "auto", [["auto", "Automatique"], ["xbox", "Xbox"], ["ps", "PlayStation"]]],
+      ["keyboard", "Clavier à l'écran", "choice", "auto", [["auto", "Automatique"], ["azerty", "AZERTY"], ["qwerty", "QWERTY"]]],
+    ]],
+  ];
+  const ITEMS = SECTIONS.flatMap(([, items]) => items);
+  const defaults = Object.fromEntries(ITEMS.map(([k, , , d]) => [k, d]));
+
+  // ------------------------------------------------------------ valeurs
+  function valid([, , type, , options], v) {
+    if (typeof v !== "string") return false;
+    if (type === "startup") return false; // Enregistré dans Windows, pas ici.
+    if (type === "text") return v.length <= 60;
+    if (type === "wallpaper") return v in WALLPAPERS || v.startsWith("pic:");
+    return options.some(([o]) => o === v);
+  }
+  const S = { ...defaults };
+  try {
+    // Réglages de l'époque où l'app s'appelait « Salon » : tout y était enregistré, même le titre par défaut.
+    const old = JSON.parse(localStorage.getItem("salon.settings"));
+    if (old && !localStorage.getItem(KEY)) {
+      if (old.title === "Salon") delete old.title;
+      localStorage.setItem(KEY, JSON.stringify(old));
+    }
+    localStorage.removeItem("salon.settings");
+  } catch (e) {}
+  try {
+    const saved = JSON.parse(localStorage.getItem(KEY)) || {};
+    for (const item of ITEMS) if (valid(item, saved[item[0]])) S[item[0]] = saved[item[0]];
+  } catch (e) {}
+  function set(k, v) {
+    S[k] = v;
+    // Seulement ce qui a été changé : le reste suit les valeurs par défaut (et leur traduction).
+    localStorage.setItem(KEY, JSON.stringify(Object.fromEntries(Object.entries(S).filter(([key, value]) => value !== defaults[key]))));
+    apply(k);
+  }
+  // Ce que les pages des services doivent connaître.
+  const lang = () => (S.lang === "auto" ? i18n.system : S.lang);
+  const prefs = () => ({
+    accent: S.accent, cursor: +S.cursor, motion: +S.motion, buttons: S.buttons, lang: lang(),
+    keyboard: S.keyboard === "auto" ? (lang() === "fr" ? "azerty" : "qwerty") : S.keyboard,
+  });
+
+  // ------------------------------------------------------------ application
+  let picUrl = null, picToken = 0;
+  async function wallpaper() {
+    const token = ++picToken;
+    let css = (WALLPAPERS[S.wallpaper] || WALLPAPERS.night)[1], url = null;
+    if (S.wallpaper.startsWith("pic:")) {
+      try {
+        url = URL.createObjectURL(new Blob([await invoke("read_picture", { name: S.wallpaper.slice(4) })]));
+        const img = new Image();
+        img.src = url;
+        await img.decode(); // Évite de voir l'image arriver par morceaux.
+        css = `#000 url("${url}") center/cover no-repeat`;
+      } catch (e) {} // Image supprimée ou déplacée : fond par défaut.
+    }
+    if (token !== picToken) { if (url) URL.revokeObjectURL(url); return; }
+    $("#bg").style.background = css;
+    if (picUrl) URL.revokeObjectURL(picUrl);
+    picUrl = url;
+  }
+
+  function tick() {
+    const now = new Date();
+    const opt = { hour: "2-digit", minute: "2-digit", ...(S.clock === "hms" && { second: "2-digit" }) };
+    $("#time").textContent = S.clock === "off" ? "" : now.toLocaleTimeString(i18n.locale, opt);
+    $("#date").textContent = S.date === "on" ? now.toLocaleDateString(i18n.locale, { weekday: "long", day: "numeric", month: "long" }) : "";
+  }
+
+  function apply(changed) {
+    i18n.set(lang());
+    const root = document.documentElement, css = (k, v) => root.style.setProperty(k, v);
+    css("--accent", S.accent);
+    css("--dim", S.dim / 100);
+    css("--blur", S.blur + "vw");
+    css("--tile", S.tileSize + "vw");
+    css("--corner", S.corners + "vw");
+    css("--motion", S.motion + "ms");
+    Object.assign(root.dataset, { focusFx: S.focusFx, tileStyle: S.tileStyle });
+    $("h1").textContent = S.title;
+    $(".sub").textContent = t(S.subtitle);
+    $("#help").style.visibility = S.help === "on" ? "" : "hidden";
+    for (const id of ["netflix", "prime", "youtube"]) $(`.tile[data-id="${id}"]`).hidden = S["show_" + id] === "off";
+    tick();
+    window.__couchedFx.set(S.fx, +S.fxSpeed, S.accent);
+    window.__couched.setPrefs(prefs());
+    invoke("set_prefs", { prefs: prefs() }).catch(() => {});
+    const shown = !changed || changed === "wallpaper" ? wallpaper() : null;
+    if (!changed || changed === "mouse") invoke("set_pointer_speed", { percent: +S.mouse }).catch(() => {});
+    if (changed === "lang") relabel();
+    return shown;
+  }
+
+  // ------------------------------------------------------------ sons
+  let audio;
+  function sound(freq, ms = 45) {
+    if (!+S.sound) return;
+    audio = audio || new AudioContext();
+    const t = audio.currentTime, o = audio.createOscillator(), g = audio.createGain();
+    o.frequency.value = freq;
+    g.gain.setValueAtTime(S.sound * 0.2, t);
+    g.gain.exponentialRampToValueAtTime(0.0001, t + ms / 1000);
+    o.connect(g).connect(audio.destination);
+    o.start(t);
+    o.stop(t + ms / 1000);
+  }
+  document.addEventListener("focusin", () => sound(520));
+  document.addEventListener("click", () => sound(780, 90), true);
+
+  // ------------------------------------------------------------ panneau
+  const panel = $("#settings"), tabs = $("#tabs"), content = $("#content");
+  let tab = 0, thumbToken = 0, resetArmed = false;
+
+  function option(item, value, label, cls) {
+    const b = el("button", cls, t(label));
+    b.dataset.key = item[0];
+    b.dataset.value = value;
+    b.setAttribute("aria-pressed", S[item[0]] === value);
+    b.addEventListener("click", () => {
+      set(item[0], value);
+      content.querySelectorAll(`[data-key="${item[0]}"]`).forEach((x) => x.setAttribute("aria-pressed", x.dataset.value === value));
+    });
+    return b;
+  }
+
+  const BUILD = {
+    choice(item, box) {
+      for (const [v, label] of item[4]) {
+        const b = option(item, v, label, "chip");
+        if (item[0] === "buttons" && v !== "auto") b.append(...["a", "b"].map((n) => window.__couchedKb.icon(n, v === "ps")));
+        box.append(b);
+      }
+    },
+    color(item, box) {
+      for (const [v] of item[4]) {
+        const b = option(item, v, "", "swatch");
+        b.style.background = v;
+        b.setAttribute("aria-label", v);
+        box.append(b);
+      }
+    },
+    text(item, box) {
+      const i = el("input", "field");
+      i.type = "text";
+      i.maxLength = 60;
+      i.value = t(S[item[0]]);
+      i.setAttribute("aria-label", t(item[1]));
+      i.addEventListener("input", () => set(item[0], i.value));
+      box.append(i);
+    },
+    startup(item, box) {
+      const paint = (on) => [...box.children].forEach((b, i) => b.setAttribute("aria-pressed", (i === 0) === on));
+      for (const [v, label] of ONOFF) {
+        const b = el("button", "chip", t(label));
+        b.addEventListener("click", async () => {
+          try { await invoke("set_startup", { enabled: v === "on" }); } catch (e) { window.__couched.toast(t("Réglage impossible : ") + e, 4000); }
+          paint(await invoke("get_startup"));
+        });
+        box.append(b);
+      }
+      invoke("get_startup").then(paint, () => {});
+    },
+    wallpaper(item, box) {
+      box.classList.add("thumbs");
+      for (const [id, [label, css]] of Object.entries(WALLPAPERS)) {
+        const b = option(item, id, label, "thumb");
+        b.style.background = css.replace(/(\d+)(vw|vh)/g, (_, n, u) => n * 0.12 + u);
+        box.append(b);
+      }
+      pictures(item, box);
+    },
+  };
+
+  // Miniatures chargées l'une après l'autre, pour ne pas garder toutes les photos en mémoire.
+  async function pictures(item, box) {
+    const token = ++thumbToken, alive = () => token === thumbToken;
+    const note = el("p", "note", t("Recherche de tes images…"));
+    setTimeout(() => box.after(note), 0);
+    const names = await invoke("list_pictures").catch(() => []);
+    if (!alive()) return;
+    note.textContent = t(names.length
+      ? "Tes images récentes viennent du dossier Images de Windows."
+      : "Pour utiliser tes photos, ajoute-les au dossier Images de Windows.");
+    for (const name of names) {
+      try {
+        const bmp = await createImageBitmap(new Blob([await invoke("read_picture", { name })]), { resizeWidth: 320, resizeQuality: "medium" });
+        if (!alive()) return bmp.close();
+        const c = el("canvas");
+        c.width = bmp.width;
+        c.height = bmp.height;
+        c.getContext("2d").drawImage(bmp, 0, 0);
+        bmp.close();
+        const b = option(item, "pic:" + name, "", "thumb");
+        b.setAttribute("aria-label", name);
+        b.append(c);
+        box.append(b);
+      } catch (e) {} // Fichier illisible : on passe au suivant.
+      if (!alive()) return;
+    }
+  }
+
+  function show(i) {
+    tab = (i + SECTIONS.length) % SECTIONS.length;
+    thumbToken++;
+    resetArmed = false;
+    [...tabs.children].forEach((t, n) => t.setAttribute("aria-selected", n === tab));
+    content.replaceChildren();
+    content.scrollTop = 0;
+    for (const item of SECTIONS[tab][1]) {
+      const box = el("div", "options");
+      content.append(el("h3", "", t(item[1])), box);
+      BUILD[item[2]](item, box);
+    }
+    const reset = el("button", "chip reset", t("Tout réinitialiser"));
+    reset.addEventListener("click", () => {
+      if (!resetArmed) { resetArmed = true; reset.textContent = t("Appuie encore pour tout effacer"); return; }
+      Object.assign(S, defaults);
+      localStorage.removeItem(KEY);
+      apply();
+      show(tab);
+      window.__couched.focus(tabs.children[tab]);
+    });
+    content.append(reset);
+  }
+  SECTIONS.forEach(([name], i) => {
+    const b = el("button", "tab", t(name));
+    b.setAttribute("role", "tab");
+    b.addEventListener("click", () => show(i));
+    tabs.append(b);
+  });
+  // La langue a changé pendant que le panneau est ouvert : on le réécrit sans perdre la sélection.
+  function relabel() {
+    [...tabs.children].forEach((b, i) => (b.textContent = t(SECTIONS[i][0])));
+    setTimeout(() => {
+      if (panel.hidden) return;
+      show(tab);
+      window.__couched.focus(content.querySelector('[data-key="lang"][aria-pressed="true"]') || tabs.children[tab]);
+    });
+  }
+  // Garde l'option sélectionnée visible dans la liste qui défile.
+  content.addEventListener("focusin", (e) => e.target.scrollIntoView({ block: "center", behavior: +S.motion ? "smooth" : "auto" }));
+
+  window.__couchedSettings = {
+    prefs,
+    ready: apply(),
+    get isOpen() { return !panel.hidden; },
+    open() { panel.hidden = false; show(tab); window.__couched.focus(tabs.children[tab]); },
+    close() { thumbToken++; panel.hidden = true; content.replaceChildren(); window.__couched.focus($("#gear")); },
+    turn(d) { show(tab + d); window.__couched.focus(tabs.children[tab]); },
+  };
+  $("#gear").addEventListener("click", window.__couchedSettings.open);
+  setInterval(tick, 1000);
+})();

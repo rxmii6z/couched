@@ -1,0 +1,18 @@
+{
+  "productName": "Couched",
+  "version": "0.1.0",
+  "identifier": "dev.couched.launcher",
+  "build": {
+    "frontendDist": "ui"
+  },
+  "app": {
+    "windows": [],
+    "security": {
+      "csp": null
+    }
+  },
+  "bundle": {
+    "active": false,
+    "icon": ["icons/icon.png", "icons/icon.ico"]
+  }
+}

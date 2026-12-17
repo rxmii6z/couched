@@ -1,0 +1,6 @@
+{
+  "identifier": "launcher",
+  "description": "Le lanceur (page locale) : services, retour, quitter, réglages et images de fond.",
+  "windows": ["main"],
+  "permissions": ["core:default", "allow-launcher-ready", "allow-open-service", "allow-close-service", "allow-toggle-menu", "allow-set-prefs", "allow-go-home", "allow-quit-app", "allow-set-pointer-speed", "allow-list-pictures", "allow-read-picture", "allow-get-startup", "allow-set-startup"]
+}

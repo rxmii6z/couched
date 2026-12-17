@@ -122,6 +122,19 @@ fn spawn_gamepad_thread(app: AppHandle) {
     });
 }
 
+/// Ouvre dans le navigateur la page d'une version trouvée par ui/update.js, et rien d'autre.
+#[tauri::command]
+fn open_release(url: String) -> Result<(), String> {
+    let releases = concat!(env!("CARGO_PKG_REPOSITORY"), "/releases/");
+    let safe = url.strip_prefix(releases).is_some_and(|rest| {
+        !rest.contains("..") && rest.chars().all(|c| c.is_ascii_alphanumeric() || "/._-".contains(c))
+    });
+    if !safe {
+        return Err("not a release page".into());
+    }
+    std::process::Command::new("explorer").arg(&url).spawn().map(|_| ()).map_err(|e| e.to_string())
+}
+
 fn main() {
     tauri::Builder::default()
         // Deux Couched en même temps liraient la manette en double : le second réveille le premier.
@@ -143,7 +156,8 @@ fn main() {
             pictures::list_pictures,
             pictures::read_picture,
             startup::get_startup,
-            startup::set_startup
+            startup::set_startup,
+            open_release
         ])
         .setup(|app| {
             splash::open();

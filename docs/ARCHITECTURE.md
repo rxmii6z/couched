@@ -45,6 +45,7 @@ flowchart TD
 | `ui/menu.html` | The quick menu |
 | `ui/settings.js` | The settings panel, saving and applying settings |
 | `ui/i18n.js` | The translations |
+| `ui/update.js` | Checks GitHub for a newer release |
 | `ui/background.js` | The animated backgrounds |
 | `ui/nav.js` | Controller input, navigation, video controls, going back |
 | `ui/keyboard.js` | The on-screen keyboard |
@@ -194,7 +195,9 @@ WebView2 derives an extension's ID from its folder. When Couched moves, for exam
 
 `scripts/build-installer.ps1` runs the Tauri bundler, which creates an NSIS installer from the `bundle` section of `tauri.conf.json`. It installs for the current user only. The uninstaller also removes the `Run` registry value that starts Couched with Windows.
 
-To release a new version, change the number in both `Cargo.toml` and `tauri.conf.json`. The icons are generated from `icons/icon.svg` with `npx @tauri-apps/cli icon`.
+To release a new version, change the number in both `Cargo.toml` and `tauri.conf.json`, build the installer, then publish a GitHub release whose tag is that number, such as `v0.2.0`, with the installer attached. Drafts and pre-releases are ignored by the update check.
+
+`ui/update.js` reads `releases/latest` from the GitHub API from the launcher page, 8 seconds after startup, then every 24 hours, or 1 hour after an error. It only shows a button. `open_release` in `main.rs` opens the release page in the default browser, and refuses any address outside the repository's releases. The check only works once the repository is public. The icons are generated from `icons/icon.svg` with `npx @tauri-apps/cli icon`.
 
 ## Adding a service
 

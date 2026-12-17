@@ -27,8 +27,11 @@
   #dim { background: #000; opacity: var(--dim); }
   header { display: flex; justify-content: space-between; align-items: baseline; }
   h1 { margin: 0; font-size: 3.2vw; font-weight: 600; letter-spacing: -.02em; }
-  #clock { text-align: right; }
+  #clock { text-align: right; position: relative; }
   #date { font-size: 1.2vw; opacity: .7; }
+  #update { all: unset; cursor: pointer; position: absolute; right: 0; top: calc(100% + 1.2vh); white-space: nowrap; padding: .5vw 1.1vw; border-radius: 2vw;
+            font-size: 1vw; font-weight: 600; background: #facc15; color: #1a1300; }
+  #update:focus { outline: none; }
   #time { font-size: 2.6vw; font-weight: 300; opacity: .85; font-variant-numeric: tabular-nums; }
   .sub { margin-top: .4vh; opacity: .55; font-size: 1.2vw; }
   main { flex: 1; display: flex; flex-direction: column; justify-content: center; gap: 3vh; }
@@ -122,7 +125,7 @@
       <h1>Couched</h1>
       <div class="sub"></div>
     </div>
-    <div id="clock"><div id="time"></div><div id="date"></div></div>
+    <div id="clock"><div id="time"></div><div id="date"></div><button id="update" hidden></button></div>
   </header>
 
   <main>
@@ -180,6 +183,7 @@
 <script src="keyboard.js"></script>
 <script src="nav.js"></script>
 <script src="background.js"></script>
+<script src="update.js"></script>
 <script src="settings.js"></script>
 <script>
   const { t: tr } = window.__couchedI18n;

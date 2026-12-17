@@ -33,7 +33,7 @@ If a version is available on the [Releases page](https://github.com/rxmii6z/couc
 - It is in English or French, depending on your Windows language, and does not need administrator rights.
 - uBlock Origin is included. If WebView2 is missing, the installer downloads it from Microsoft.
 - It is not code-signed, so Windows SmartScreen may show a warning. Select **More info**, then **Run anyway** if you trust the file.
-- To update, run the newer installer. Your settings and sign-ins are kept.
+- Couched tells you when a new version is published: a yellow button appears under the clock and opens its download page. To update, run the newer installer. Your settings and sign-ins are kept.
 - To uninstall, use the Windows settings. You can choose to delete your Couched data too.
 
 To start Couched when you sign in to Windows, turn on **Start Couched with Windows** in the **Home** tab of the settings. Couched registers the executable you are running, so turn the setting on again if you move the file. To reach the launcher without typing a password, set up automatic sign-in in Windows.
@@ -117,7 +117,7 @@ Select the gear at the bottom right of the launcher. Changes apply immediately a
 | **Background** | Wallpaper, dimming, blur |
 | **Animations** | Animated background (aurora, stars, bubbles, snow), its speed, the effect on the selected tile, transition speed |
 | **Appearance** | Highlight color, tile style, tile size, corners |
-| **Home** | Language, start with Windows, title, subtitle, clock, date, button hints, which services are shown |
+| **Home** | Language, start with Windows, title, subtitle, clock, date, button hints, update check, which services are shown |
 | **Controls** | Navigation sounds, touchpad mouse speed, pointer size, Xbox or PlayStation button symbols, AZERTY or QWERTY keyboard |
 
 LB / RB (L1 / R1) switch tabs, and B / ○ closes the panel. **Reset everything** restores the defaults, except for starting with Windows.
@@ -165,7 +165,11 @@ If you move `couched.exe`, copy the `extensions` folder next to it.
 
 ## Privacy
 
-Couched has no telemetry and no server of its own. You sign in directly on each service's website. Cookies and sessions are stored by WebView2 on your PC, in two folders:
+Couched has no telemetry and no server of its own.
+
+**Update check (on by default).** At startup and then once a day, Couched asks GitHub (`api.github.com`) for the number of the latest release. GitHub sees your IP address, as with any website. Nothing else is sent, and nothing is downloaded or installed automatically. Turn it off in **Settings → Home → Check for updates**.
+
+**Streaming services.** You sign in directly on each service's website. Cookies and sessions are stored by WebView2 on your PC, in two folders:
 
 - `%LOCALAPPDATA%\dev.couched.launcher` (launcher, Netflix, Prime Video)
 - `%APPDATA%\dev.couched.launcher` (YouTube)

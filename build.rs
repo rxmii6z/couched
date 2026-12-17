@@ -18,6 +18,7 @@ fn main() {
                 "read_picture",
                 "get_startup",
                 "set_startup",
+                "open_release",
             ]),
         ),
     )

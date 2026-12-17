@@ -48,6 +48,7 @@
       ["clock", "Horloge", "choice", "hm", [["hm", "Heure"], ["hms", "Avec secondes"], ["off", "Masquée"]]],
       ["date", "Date", "choice", "off", ONOFF],
       ["help", "Aide des boutons", "choice", "on", ONOFF],
+      ["updates", "Vérifier les mises à jour", "choice", "on", ONOFF],
       ["show_netflix", "Afficher Netflix", "choice", "on", ONOFF],
       ["show_prime", "Afficher Prime Video", "choice", "on", ONOFF],
       ["show_youtube", "Afficher YouTube", "choice", "on", ONOFF],
@@ -138,6 +139,7 @@
     $("h1").textContent = S.title;
     $(".sub").textContent = t(S.subtitle);
     $("#help").style.visibility = S.help === "on" ? "" : "hidden";
+    window.__couchedUpdate?.set(S.updates === "on");
     for (const id of ["netflix", "prime", "youtube"]) $(`.tile[data-id="${id}"]`).hidden = S["show_" + id] === "off";
     tick();
     window.__couchedFx.set(S.fx, +S.fxSpeed, S.accent);

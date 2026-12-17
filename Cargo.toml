@@ -4,6 +4,7 @@ version = "0.1.0"
 edition = "2021"
 license = "GPL-3.0-only"
 description = "A controller-first living-room launcher for Windows"
+repository = "https://github.com/rxmii6z/couched"
 
 [build-dependencies]
 tauri-build = { version = "2", features = [] }

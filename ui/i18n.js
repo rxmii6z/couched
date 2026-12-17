@@ -116,6 +116,8 @@
     "Masquée": "Hidden",
     "Date": "Date",
     "Aide des boutons": "Button hints",
+    "Vérifier les mises à jour": "Check for updates",
+    "Mise à jour {v} disponible": "Update {v} available",
     "Afficher Netflix": "Show Netflix",
     "Afficher Prime Video": "Show Prime Video",
     "Afficher YouTube": "Show YouTube",

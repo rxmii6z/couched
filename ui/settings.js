@@ -29,7 +29,7 @@
       ["wallpaper", "Fond d'écran", "wallpaper", "night"],
     ]],
     ["Animations", [
-      ["fx", "Fond animé", "choice", "none", [["none", "Aucun"], ["aurora", "Aurore"], ["stars", "Étoiles"], ["bubbles", "Bulles"], ["snow", "Neige"]]],
+      ["fx", "Fond animé", "choice", "stars", [["none", "Aucun"], ["aurora", "Aurore"], ["stars", "Étoiles"], ["bubbles", "Bulles"], ["snow", "Neige"]]],
       ["fxSpeed", "Vitesse du fond animé", "choice", "1", [["0.4", "Lente"], ["1", "Normale"], ["2.2", "Rapide"]]],
       ["focusFx", "Tuile sélectionnée", "choice", "zoom", [["zoom", "Zoom"], ["lift", "Soulevée"], ["pulse", "Pulsation"], ["none", "Aucun effet"]]],
       ["motion", "Transitions", "choice", calm ? "0" : "150", [["0", "Désactivées"], ["80", "Rapides"], ["150", "Normales"], ["320", "Douces"]]],
@@ -37,7 +37,7 @@
     ["Apparence", [
       ["accent", "Couleur de sélection", "color", "#ffffff", ACCENTS.map((c) => [c, c])],
       ["tileStyle", "Style des tuiles", "choice", "color", [["color", "Coloré"], ["glass", "Verre"], ["dark", "Sombre"]]],
-      ["tileSize", "Taille des tuiles", "choice", "19", [["15", "Petite"], ["19", "Normale"], ["22", "Grande"]]],
+      ["tileSize", "Taille des tuiles", "choice", "13", [["10", "Petite"], ["13", "Normale"], ["16", "Grande"]]],
       ["corners", "Coins", "choice", "1.2", [["0.2", "Carrés"], ["1.2", "Arrondis"], ["2.6", "Très ronds"]]],
     ]],
     ["Accueil", [

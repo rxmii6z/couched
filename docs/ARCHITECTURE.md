@@ -183,7 +183,7 @@ Declaring the commands in `build.rs` is required: without it, Tauri rejects ever
 
 Only the YouTube window loads extensions. WebView2 cannot share one data folder between windows with and without extensions, so that window has its own whenever the `extensions/` folder exists. This is why its cookies are separate.
 
-`extensions.rs` opens the window on `about:blank`, installs the extensions, then opens the page. If an extension does not answer, the page opens anyway after 6 seconds. Do not use Tauri's `extensions_path` option instead: it opens the page first and reinstalls the extension while the page loads, which left YouTube stuck about half the time.
+`extensions.rs` opens the window on `about:blank`, installs the extensions, then opens the page. When uBlock is among them, a script in the blank page first requests a YouTube ad address and a normal one, until the ad is blocked twice in a row while the normal one still answers, for up to 12 seconds. Checking the normal address tells a blocked request apart from a network that is not ready yet. Without this wait, ads played while uBlock was still loading its filter lists, mainly on the first launch after an install. If an extension does not answer, the page opens anyway after 16 seconds. Do not use Tauri's `extensions_path` option instead: it opens the page first and reinstalls the extension while the page loads, which left YouTube stuck about half the time.
 
 Loading errors are printed to the console in debug builds. If an extension seems inactive, check that its `manifest.json` is directly inside its subfolder.
 

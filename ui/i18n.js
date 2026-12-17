@@ -32,6 +32,7 @@
     "Fermer le menu": "Close menu",
     // Messages dans les services
     "Retour à l'accueil…": "Going home…",
+    "(matériel)": "(hardware)",
     "Touche PS : menu rapide": "PS button: quick menu",
     "Menu : menu rapide": "Menu button: quick menu",
     // Clavier à l'écran

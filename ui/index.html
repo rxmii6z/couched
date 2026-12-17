@@ -36,12 +36,13 @@
   .sub { margin-top: .4vh; opacity: .55; font-size: 1.2vw; }
   main { flex: 1; display: flex; flex-direction: column; justify-content: center; gap: 3vh; }
   h2 { margin: 0; font-size: 1.5vw; font-weight: 500; opacity: .7; }
-  .row { display: flex; gap: 2vw; }
+  /* Tuiles façon Android TV : logo sur la couleur du service, nom sous la tuile sélectionnée. */
+  .row { display: flex; gap: 1.6vw; padding-bottom: 6vh; }
   .tile {
     all: unset; cursor: pointer; position: relative;
-    width: var(--tile); min-width: 0; aspect-ratio: 16 / 10; border-radius: var(--corner); box-sizing: content-box; padding: 1.6vw;
-    display: flex; flex-direction: column; justify-content: flex-end;
-    background: var(--bg); box-shadow: 0 1.2vw 3vw rgba(0, 0, 0, .45);
+    width: var(--tile); min-width: 0; aspect-ratio: 16 / 9; border-radius: var(--corner);
+    display: grid; place-items: center;
+    background: var(--bg); box-shadow: 0 1vw 2.4vw rgba(0, 0, 0, .45);
     transition: transform var(--motion) ease, filter var(--motion) ease, box-shadow var(--motion) ease; filter: saturate(.8) brightness(.85);
   }
   .tile:focus { filter: none; outline: none; }
@@ -51,14 +52,20 @@
   @keyframes pulse { 50% { transform: scale(1.06); } }
   [data-tile-style="glass"] .tile { background: rgba(255, 255, 255, .12); backdrop-filter: blur(1.2vw); box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .22); filter: none; }
   [data-tile-style="dark"] .tile { background: #14161d; }
-  .tile .name { font-size: 1.9vw; font-weight: 700; }
-  .tile .tag { font-size: 1vw; opacity: .8; margin-top: .3vw; }
-  .tile .glyph { position: absolute; top: 1.4vw; left: 1.6vw; font-size: 2.6vw; opacity: .9; }
-  .yt { --bg: linear-gradient(135deg, #e52d27, #8e0e00); }
-  .nf { --bg: linear-gradient(135deg, #3b0a0a, #b20710); }
+  .tile .logo { height: 44%; display: flex; align-items: center; gap: calc(var(--tile) * .035); font-size: calc(var(--tile) * .13); }
+  .tile .logo svg { height: 100%; }
+  .tile .logo b { font-weight: 700; letter-spacing: -.03em; }
+  .tile .logo .word { font-size: calc(var(--tile) * .14); font-weight: 800; letter-spacing: -.01em; }
+  .tile .label { position: absolute; left: .2vw; top: calc(100% + 1.4vh); white-space: nowrap; opacity: 0; transition: opacity var(--motion) ease; }
+  .tile:focus .label { opacity: 1; }
+  .tile .name { font-size: 1.2vw; font-weight: 600; }
+  .tile .tag { font-size: .9vw; opacity: .65; margin-left: .6vw; }
+  .yt { --bg: #212121; }
+  .nf { --bg: #000; }
   .pv { --bg: linear-gradient(135deg, #0f79af, #0a2540); }
-  .quit { --bg: linear-gradient(135deg, #2b2f3a, #161922); width: 11vw; }
-  .tile.running::after { content: var(--t-paused); position: absolute; top: 1.3vw; right: 1.4vw; padding: .25vw .7vw; border-radius: 1vw; font-size: .9vw; font-weight: 600;
+  .quit { --bg: linear-gradient(135deg, #2b2f3a, #161922); }
+  .quit .logo { height: 40%; }
+  .tile.running::after { content: var(--t-paused); position: absolute; top: .5vw; right: .5vw; padding: .2vw .55vw; border-radius: 1vw; font-size: .75vw; font-weight: 600;
                          background: rgba(0, 0, 0, .5); color: #86efac; }
   /* Ouverture d'un service : sa couleur s'assombrit, puis la page prend le relais. */
   #loading { position: fixed; inset: 0; z-index: 10; display: grid; place-content: center; justify-items: center; gap: 4vh; background: #0b0d14;
@@ -131,17 +138,18 @@
   <main>
     <h2 data-t>Services</h2>
     <div class="row">
+      <!-- Logos Netflix et YouTube : Simple Icons (CC0), marques de leurs propriétaires. -->
       <button class="tile nf" data-id="netflix" data-couched-first>
-        <span class="glyph">▶</span><span class="name">Netflix</span><span class="tag" data-t>Films et séries</span>
+        <span class="logo"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="#e50914" d="m5.398 0 8.348 23.602c2.346.059 4.856.398 4.856.398L10.113 0H5.398zm8.489 0v9.172l4.715 13.33V0h-4.715zM5.398 1.5V24c1.873-.225 2.81-.312 4.715-.398V14.83L5.398 1.5z"/></svg></span><span class="label"><span class="name">Netflix</span><span class="tag" data-t>Films et séries</span></span>
       </button>
       <button class="tile pv" data-id="prime">
-        <span class="glyph">▶</span><span class="name">Prime Video</span><span class="tag" data-t>Films et séries</span>
+        <span class="logo"><b class="word">prime video</b></span><span class="label"><span class="name">Prime Video</span><span class="tag" data-t>Films et séries</span></span>
       </button>
       <button class="tile yt" data-id="youtube">
-        <span class="glyph">▶</span><span class="name">YouTube</span><span class="tag" data-t>Interface TV</span>
+        <span class="logo"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="#fff" d="M8 7h9v10H8z"/><path fill="#ff0000" d="M23.498 6.186a3.016 3.016 0 0 0-2.122-2.136C19.505 3.545 12 3.545 12 3.545s-7.505 0-9.377.505A3.017 3.017 0 0 0 .502 6.186C0 8.07 0 12 0 12s0 3.93.502 5.814a3.016 3.016 0 0 0 2.122 2.136c1.871.505 9.376.505 9.376.505s7.505 0 9.377-.505a3.015 3.015 0 0 0 2.122-2.136C24 15.93 24 12 24 12s0-3.93-.502-5.814zM9.545 15.568V8.432L15.818 12l-6.273 3.568z"/></svg><b>YouTube</b></span><span class="label"><span class="name">YouTube</span><span class="tag" data-t>Interface TV</span></span>
       </button>
       <button class="tile quit" data-action="quit">
-        <span class="glyph">⏻</span><span class="name" data-t>Quitter</span>
+        <span class="logo"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 3v8M6.3 6.6a8 8 0 1 0 11.4 0"/></svg></span><span class="label"><span class="name" data-t>Quitter</span></span>
       </button>
     </div>
     <div id="err"></div>

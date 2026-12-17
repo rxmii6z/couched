@@ -10,7 +10,7 @@ It is built with Rust, [Tauri 2](https://tauri.app) and WebView2.
 
 ## Features
 
-- **Full-screen launcher** with one tile per service.
+- **Full-screen launcher** in the style of Android TV, with one tile per service.
 - **Controller navigation on ordinary websites.** Couched moves a highlight between links and buttons, so you can browse Netflix and Prime Video without a mouse.
 - **YouTube's TV interface**, with the controller translated into remote-control keys.
 - **On-screen keyboard** (AZERTY or QWERTY) for searching and signing in.
@@ -87,7 +87,7 @@ The Xbox button itself is reserved by Windows, so Couched uses the Menu button i
 | ← / → | ← / → | Skip 10 seconds back / forward |
 | LB / RB | L1 / R1 | Skip 60 seconds back / forward |
 | ↑ / ↓ | ↑ / ↓ | Volume |
-| Y | △ | Show the current position |
+| Y | △ | Show the position, the DRM in use and the video resolution |
 | B | ○ | Leave the player |
 
 ### On-screen keyboard
@@ -115,7 +115,7 @@ Select the gear at the bottom right of the launcher. Changes apply immediately a
 | Tab | What you can change |
 |---|---|
 | **Background** | Wallpaper, dimming, blur |
-| **Animations** | Animated background (aurora, stars, bubbles, snow), its speed, the effect on the selected tile, transition speed |
+| **Animations** | Animated background (stars by default, aurora, bubbles, snow, or none), its speed, the effect on the selected tile, transition speed |
 | **Appearance** | Highlight color, tile style, tile size, corners |
 | **Home** | Language, start with Windows, title, subtitle, clock, date, button hints, update check, which services are shown |
 | **Controls** | Navigation sounds, touchpad mouse speed, pointer size, Xbox or PlayStation button symbols, AZERTY or QWERTY keyboard |
@@ -134,7 +134,7 @@ In the launcher, use the arrow keys, Enter and Esc. `Ctrl+Shift+H`, or the Home 
 
 ## Ad blocking on YouTube
 
-Couched comes with [uBlock Origin](https://github.com/gorhill/uBlock) 1.77.4, which is active in the YouTube window only. There is nothing to install. The first launch is slower while uBlock prepares its filter lists.
+Couched comes with [uBlock Origin](https://github.com/gorhill/uBlock) 1.77.4, which is active in the YouTube window only. There is nothing to install. YouTube opens only once uBlock is blocking, which takes about 5 seconds the first time and 3 seconds afterwards, and at most 12 seconds.
 
 This version was tested with WebView2 159. It loaded, and no ads appeared on YouTube during testing.
 
@@ -146,7 +146,7 @@ If you move `couched.exe`, copy the `extensions` folder next to it.
 
 ## Known limitations
 
-- **Protected playback is unconfirmed.** WebView2 reports Widevine and PlayReady support, but playing a Netflix or Prime Video title has not been verified. The video controls for both services are untested too.
+- **Protected playback is unconfirmed.** WebView2 supports Widevine and PlayReady, including hardware PlayReady (SL3000), which Netflix needs for its higher resolutions. Couched presents itself as Edge, so Netflix should choose PlayReady, but playing a Netflix or Prime Video title has not been verified. During a video, press Y / △ to see which DRM is in use and the current resolution. The video controls for both services are untested too.
 - **The touchpad has had little real-world testing.** A DualSense is detected over USB, and unit tests cover the USB and Bluetooth data formats of both controllers. Pointer speed may need tuning.
 - **Embedded frames are out of reach.** The highlight and keyboard do not work inside content from another site, such as a CAPTCHA. Use the touchpad mouse there.
 - **The touchpad moves the Windows mouse whenever Couched is running**, even if another window is in front.
@@ -199,3 +199,5 @@ Couched is free software, released under the [GNU General Public License, versio
 `extensions/ublock` is an unmodified copy of the official Chromium build of [uBlock Origin 1.77.4](https://github.com/gorhill/uBlock/releases/tag/1.77.4), by Raymond Hill and contributors. It is also licensed under the [GNU GPL version 3](extensions/ublock/LICENSE.txt), and its source code is [available here](https://github.com/gorhill/uBlock/tree/1.77.4). The filter lists and libraries it contains have their own licenses, named in their files.
 
 Couched is not affiliated with or endorsed by the uBlock Origin project.
+
+The Netflix and YouTube logos come from [Simple Icons](https://simpleicons.org) (CC0). They are trademarks of their owners and are used only to identify the services.

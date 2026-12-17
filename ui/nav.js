@@ -234,6 +234,19 @@
       return vp.getVideoPlayerBySessionId(ids.find((s) => s.startsWith("watch")) || ids[0]);
     } catch (e) { return null; }
   }
+  // DRM réellement utilisé par la page, pas seulement disponible (Y pendant une vidéo).
+  let drmInUse = "";
+  if (!isLauncher && window.MediaKeySystemAccess) {
+    const create = MediaKeySystemAccess.prototype.createMediaKeys;
+    MediaKeySystemAccess.prototype.createMediaKeys = function () {
+      try {
+        const ks = this.keySystem, rob = (this.getConfiguration().videoCapabilities || []).map((c) => c.robustness).join(" ");
+        drmInUse = /playready/.test(ks) ? "PlayReady" + (/3000|hardware/.test(ks + " " + rob) ? " " + t("(matériel)") : "")
+          : /widevine/.test(ks) ? "Widevine" + (/HW_SECURE/.test(rob) ? " L1" : "") : ks;
+      } catch (e) {}
+      return create.apply(this, arguments);
+    };
+  }
   const fmt = (s) => { s = Math.max(0, Math.floor(s)); const h = Math.floor(s / 3600), m = Math.floor((s % 3600) / 60), x = s % 60;
     return (h ? h + ":" + String(m).padStart(2, "0") : m) + ":" + String(x).padStart(2, "0"); };
 
@@ -260,7 +273,7 @@
         toast("🔊 " + Math.round(vol * 100) + " %", 1000);
         break;
       }
-      case "y": toast(fmt(now()) + " / " + fmt(dur()), 2000); break;
+      case "y": toast([fmt(now()) + " / " + fmt(dur()), drmInUse, video?.videoHeight ? video.videoHeight + "p" : ""].filter(Boolean).join("  ·  "), 3000); break;
       case "b": {
         cur = null;
         // Prime ouvre son lecteur par-dessus la fiche, sans changer de page : on le ferme.
@@ -427,6 +440,7 @@
   const watching = () => isNetflix && location.pathname.startsWith("/watch") && nfPlayer();
 
   window.__couched = {
+    get drm() { return drmInUse; },
     focus: setFocus, toast, setPrefs, setPs,
     // L'app passe en arrière-plan : on met en pause ce qui joue, pour le reprendre au retour.
     leave() {

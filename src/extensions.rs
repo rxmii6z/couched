@@ -16,13 +16,32 @@ use webview2_com::Microsoft::Web::WebView2::Win32::{
     ICoreWebView2Profile7, ICoreWebView2_13,
 };
 use webview2_com::{
-    take_pwstr, BrowserExtensionRemoveCompletedHandler, ProfileAddBrowserExtensionCompletedHandler,
+    take_pwstr, BrowserExtensionRemoveCompletedHandler, ExecuteScriptCompletedHandler, ProfileAddBrowserExtensionCompletedHandler,
     ProfileGetBrowserExtensionsCompletedHandler,
 };
 use windows_core::{Interface, Result, HSTRING, PWSTR};
 
 /// Au-delà, on ouvre la page même si une extension n'a pas répondu.
-const TIMEOUT: Duration = Duration::from_secs(6);
+const TIMEOUT: Duration = Duration::from_secs(16);
+
+/// uBlock bloque cette adresse publicitaire de YouTube dès que ses listes sont prêtes. Avant ça,
+/// juste après son installation ou au démarrage, des pubs passeraient : on attend (12 s au plus).
+/// Une requête normale vérifie en même temps que le réseau répond : sinon, un échec ne prouve rien.
+const WAIT_FOR_UBLOCK: &str = r#"(() => {
+  if (window.__couchedProbe) return;
+  window.__couchedProbe = true;
+  const url = URL, start = Date.now(), open = () => location.replace(url);
+  // Pendant que uBlock se prépare, une requête peut rester en attente : 1 s par essai au plus.
+  const get = (path) => fetch("https://www.youtube.com/" + path + "?couched=" + Date.now(),
+    { mode: "no-cors", cache: "no-store", signal: AbortSignal.timeout(1000) }).then(() => true, () => false);
+  let streak = 0;
+  const probe = () => Promise.all([get("pagead/adview"), get("generate_204")]).then(([ad, normal]) => {
+    streak = !ad && normal ? streak + 1 : 0;
+    if (streak >= 2 || Date.now() - start > 12000) open();
+    else setTimeout(probe, 200);
+  });
+  probe();
+})()"#;
 
 /// `dir` contient un sous-dossier par extension. La fenêtre doit être sur about:blank.
 pub fn load_then_open(w: &WebviewWindow, dir: PathBuf, url: Url) {
@@ -91,8 +110,9 @@ unsafe fn remove_old_copies(
 ) -> Result<()> {
     let done = ProfileGetBrowserExtensionsCompletedHandler::create(Box::new(move |_, list| {
         let old = list.map(|list| old_copies(&list, &loaded)).transpose()?.unwrap_or_default();
+        let ublock = loaded.iter().any(|(name, _)| name.contains("uBlock"));
         if old.is_empty() {
-            return webview.Navigate(&url);
+            return open(&webview, &url, ublock);
         }
         let remaining = Rc::new(Cell::new(old.len()));
         for extension in old {
@@ -100,7 +120,7 @@ unsafe fn remove_old_copies(
             let done = BrowserExtensionRemoveCompletedHandler::create(Box::new(move |_| {
                 remaining.set(remaining.get() - 1);
                 if remaining.get() == 0 {
-                    webview.Navigate(&url)?;
+                    open(&webview, &url, ublock)?;
                 }
                 Ok(())
             }));
@@ -109,6 +129,16 @@ unsafe fn remove_old_copies(
         Ok(())
     }));
     profile.GetBrowserExtensions(&done)
+}
+
+/// Ouvre la page, après que uBlock s'est mis à bloquer s'il fait partie des extensions.
+unsafe fn open(webview: &ICoreWebView2, url: &HSTRING, ublock: bool) -> Result<()> {
+    if !ublock {
+        return webview.Navigate(url);
+    }
+    let script = WAIT_FOR_UBLOCK.replace("URL", &serde_json::to_string(&url.to_string()).unwrap_or_default());
+    let done = ExecuteScriptCompletedHandler::create(Box::new(|_, _| Ok(())));
+    webview.ExecuteScript(&HSTRING::from(script), &done)
 }
 
 unsafe fn old_copies(

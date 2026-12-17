@@ -149,12 +149,11 @@ fn bring_to_front(w: &WebviewWindow) {
 
 // ---------------------------------------------------------------- services
 
-/// Dossier des extensions Chromium décompressées (un sous-dossier par extension).
-/// En dev : `extensions/` du projet. Sinon : `extensions/` à côté de l'exécutable.
+/// Extensions Chromium décompressées, à côté de l'exécutable (un sous-dossier par extension).
+/// La compilation et l'installateur y copient uBlock Origin (« resources » dans tauri.conf.json).
 fn extensions_dir() -> Option<PathBuf> {
-    let dev = PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("extensions");
-    let installed = std::env::current_exe().ok()?.parent()?.join("extensions");
-    [dev, installed].into_iter().find(|p| p.is_dir())
+    let dir = std::env::current_exe().ok()?.parent()?.join("extensions");
+    dir.is_dir().then_some(dir)
 }
 
 fn create(app: &AppHandle, id: &str, service: Service) -> Result<(), String> {

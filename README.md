@@ -25,27 +25,36 @@ It is built with Rust, [Tauri 2](https://tauri.app) and WebView2.
 - Windows 10 or 11, any edition, including Home (developed and tested on Windows 11)
 - [WebView2 Runtime](https://developer.microsoft.com/microsoft-edge/webview2/) (already included in Windows 11)
 - An Xbox (XInput), DualShock 4 or DualSense controller
-- To build: [Rust](https://rustup.rs) 1.92 or later, and the Visual Studio Build Tools with the C++ workload
 
-Node.js and the Tauri CLI are not needed.
+## Installation
 
-## Getting started
+If a version is available on the [Releases page](https://github.com/rxmii6z/couched/releases), download `Couched_<version>_x64-setup.exe` and run it. Otherwise, [build the installer yourself](#building-from-source).
 
-From the folder that contains `Cargo.toml`:
+- It is in English or French, depending on your Windows language, and does not need administrator rights.
+- uBlock Origin is included. If WebView2 is missing, the installer downloads it from Microsoft.
+- It is not code-signed, so Windows SmartScreen may show a warning. Select **More info**, then **Run anyway** if you trust the file.
+- To update, run the newer installer. Your settings and sign-ins are kept.
+- To uninstall, use the Windows settings. You can choose to delete your Couched data too.
+
+To start Couched when you sign in to Windows, turn on **Start Couched with Windows** in the **Home** tab of the settings. Couched registers the executable you are running, so turn the setting on again if you move the file. To reach the launcher without typing a password, set up automatic sign-in in Windows.
+
+## Building from source
+
+You need [Rust](https://rustup.rs) 1.92 or later and the Visual Studio Build Tools with the C++ workload. From the folder that contains `Cargo.toml`:
 
 ```powershell
 cargo run
 ```
 
-The first build takes a minute or two. For an optimized executable without a console window:
+The first build takes a minute or two. `cargo build --release` creates an optimized `target\release\couched.exe` without a console window.
+
+To create the installer, you also need [Node.js](https://nodejs.org):
 
 ```powershell
-cargo build --release
+powershell -ExecutionPolicy Bypass -File scripts\build-installer.ps1
 ```
 
-The result is `target\release\couched.exe`. There is no installer yet.
-
-To start Couched when you sign in to Windows, run the release version, then turn on **Start Couched with Windows** in the **Home** tab of the settings. Couched registers the executable you are running, so turn the setting on again if you move the file. To reach the launcher without typing a password, set up automatic sign-in in Windows.
+The result is in `target\release\bundle\nsis`. The script uses the Tauri CLI, which downloads NSIS the first time. It also keeps your Windows user name out of the executable, where the compiler would otherwise write it.
 
 ## Controls
 
@@ -129,9 +138,9 @@ Couched comes with [uBlock Origin](https://github.com/gorhill/uBlock) 1.77.4, wh
 
 This version was tested with WebView2 159. It loaded, and no ads appeared on YouTube during testing.
 
-- **To update it**, replace the contents of `extensions/ublock` with those of `uBlock0_<version>.chromium.zip` from its [releases page](https://github.com/gorhill/uBlock/releases), so that the manifest stays at `extensions/ublock/manifest.json`. uBlock does not update itself here.
-- **To remove it**, delete the `extensions` folder. YouTube then uses the same data folder as the other services, so you will need to sign in again.
-- **To add another extension**, put any unpacked Chromium extension in its own subfolder of `extensions/`.
+- **To update it**, replace the contents of `extensions/ublock`, in the source code, with those of `uBlock0_<version>.chromium.zip` from its [releases page](https://github.com/gorhill/uBlock/releases), so that the manifest stays at `extensions/ublock/manifest.json`. Then build Couched again. uBlock does not update itself here.
+- **To remove it**, delete the `extensions` folder next to `couched.exe`. YouTube then uses the same data folder as the other services, so you will need to sign in again.
+- **To add another extension**, put any unpacked Chromium extension in its own subfolder of the `extensions` folder next to `couched.exe`.
 
 If you move `couched.exe`, copy the `extensions` folder next to it.
 

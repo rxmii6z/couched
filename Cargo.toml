@@ -28,3 +28,7 @@ custom-protocol = ["tauri/custom-protocol"]
 
 [profile.dev]
 opt-level = 1
+
+[profile.release]
+lto = "thin"
+strip = true

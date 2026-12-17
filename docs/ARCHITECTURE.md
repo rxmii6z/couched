@@ -49,6 +49,7 @@ flowchart TD
 | `ui/nav.js` | Controller input, navigation, video controls, going back |
 | `ui/keyboard.js` | The on-screen keyboard |
 | `capabilities/` | What each window is allowed to ask the Rust process to do |
+| `scripts/build-installer.ps1` | Creates the installer |
 | `build.rs` | Declares the commands so that Tauri generates their permissions |
 
 ## Two ways to control a page
@@ -185,7 +186,15 @@ Only the YouTube window loads extensions. WebView2 cannot share one data folder 
 
 Loading errors are printed to the console in debug builds. If an extension seems inactive, check that its `manifest.json` is directly inside its subfolder.
 
-In debug and release builds made on your machine, Couched looks for `extensions/` in the project folder first, then next to the executable.
+Couched loads the `extensions/` folder next to the executable. The build copies `extensions/ublock` there, as listed under `resources` in `tauri.conf.json`, and the installer includes it.
+
+WebView2 derives an extension's ID from its folder. When Couched moves, for example after being installed, the copy from the old folder stays registered. `extensions.rs` removes it before opening the page.
+
+## Installer
+
+`scripts/build-installer.ps1` runs the Tauri bundler, which creates an NSIS installer from the `bundle` section of `tauri.conf.json`. It installs for the current user only. The uninstaller also removes the `Run` registry value that starts Couched with Windows.
+
+To release a new version, change the number in both `Cargo.toml` and `tauri.conf.json`. The icons are generated from `icons/icon.svg` with `npx @tauri-apps/cli icon`.
 
 ## Adding a service
 

@@ -17,7 +17,7 @@ It is built with Rust, [Tauri 2](https://tauri.app) and WebView2.
 - **Customizable launcher**: wallpaper, animated backgrounds, colors, tiles, sounds and more.
 - **Touchpad mouse** for DualShock 4 and DualSense controllers, with a large pointer you can see from the couch.
 - **A way home from any page**: press the PS button, or hold B / ○.
-- **Optional browser extensions** in the YouTube window, such as uBlock Origin.
+- **No ads on YouTube**, thanks to the included [uBlock Origin](https://github.com/gorhill/uBlock).
 - **English and French interface**, chosen from your Windows language.
 
 ## Requirements
@@ -123,17 +123,17 @@ The button symbols match the controller you are using unless you choose a set. T
 
 In the launcher, use the arrow keys, Enter and Esc. `Ctrl+Shift+H`, or the Home key on a media remote, returns to the launcher from any service.
 
-## Optional: ad blocking on YouTube
+## Ad blocking on YouTube
 
-The YouTube window loads any unpacked Chromium extension placed in the `extensions/` folder, one subfolder per extension. The folder is ignored by Git, and no extension is shipped with this project.
+Couched comes with [uBlock Origin](https://github.com/gorhill/uBlock) 1.77.4, which is active in the YouTube window only. There is nothing to install. The first launch is slower while uBlock prepares its filter lists.
 
-To use [uBlock Origin](https://github.com/gorhill/uBlock):
+This version was tested with WebView2 159. It loaded, and no ads appeared on YouTube during testing.
 
-1. Download `uBlock0_<version>.chromium.zip` from its [releases page](https://github.com/gorhill/uBlock/releases).
-2. Extract it so that the manifest is at `extensions/ublock/manifest.json`.
-3. Restart Couched.
+- **To update it**, replace the contents of `extensions/ublock` with those of `uBlock0_<version>.chromium.zip` from its [releases page](https://github.com/gorhill/uBlock/releases), so that the manifest stays at `extensions/ublock/manifest.json`. uBlock does not update itself here.
+- **To remove it**, delete the `extensions` folder. YouTube then uses the same data folder as the other services, so you will need to sign in again.
+- **To add another extension**, put any unpacked Chromium extension in its own subfolder of `extensions/`.
 
-Version 1.77.4 was tested with WebView2 159. It loaded, and no ads appeared on YouTube during testing. The first launch is slower while uBlock prepares its filter lists.
+If you move `couched.exe`, copy the `extensions` folder next to it.
 
 ## Known limitations
 
@@ -159,7 +159,7 @@ Version 1.77.4 was tested with WebView2 159. It loaded, and no ads appeared on Y
 Couched has no telemetry and no server of its own. You sign in directly on each service's website. Cookies and sessions are stored by WebView2 on your PC, in two folders:
 
 - `%LOCALAPPDATA%\dev.couched.launcher` (launcher, Netflix, Prime Video)
-- `%APPDATA%\dev.couched.launcher` (YouTube, when extensions are installed)
+- `%APPDATA%\dev.couched.launcher` (YouTube)
 
 Before deleting Couched, turn off starting with Windows in the settings. Delete both folders to sign out everywhere and reset Couched, including its settings.
 
@@ -180,3 +180,9 @@ Couched does not bypass DRM. It does identify itself as a TV to get YouTube's TV
 Copyright (C) 2026 the Couched contributors.
 
 Couched is free software, released under the [GNU General Public License, version 3](LICENSE). You may use, modify and share it. If you distribute a modified version, you must release its source code under the same license. It comes with no warranty.
+
+### Third-party software
+
+`extensions/ublock` is an unmodified copy of the official Chromium build of [uBlock Origin 1.77.4](https://github.com/gorhill/uBlock/releases/tag/1.77.4), by Raymond Hill and contributors. It is also licensed under the [GNU GPL version 3](extensions/ublock/LICENSE.txt), and its source code is [available here](https://github.com/gorhill/uBlock/tree/1.77.4). The filter lists and libraries it contains have their own licenses, named in their files.
+
+Couched is not affiliated with or endorsed by the uBlock Origin project.

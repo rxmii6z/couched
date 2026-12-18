@@ -21,9 +21,7 @@ use crate::{extensions, splash};
 const I18N_JS: &str = include_str!("../ui/i18n.js");
 const KEYBOARD_JS: &str = include_str!("../ui/keyboard.js");
 const NAV_JS: &str = include_str!("../ui/nav.js");
-/// YouTube TV traite un vieux téléviseur comme un appareil lent : ni animations ni fonds flous, texte sur
-/// pavés noirs. Un Chromecast avec Google TV reçoit l'interface complète.
-const TV_UA: &str = "Mozilla/5.0 (Linux armeabi-v7a; Android 12) Cobalt/25.lts.30.1034943-gold (unlike Gecko) v8/8.8.278.17-jit gles Starboard/15, Google_ATV_sabrina_2020/STTE.231215.005 (google, Chromecast) com.google.android.youtube.tv/5.30.301";
+const TV_UA: &str = "Mozilla/5.0 (SMART-TV; Linux; Tizen 6.0) AppleWebKit/537.36 (KHTML, like Gecko) 76.0.3809.146/6.0 TV Safari/537.36";
 /// Fond des fenêtres tant que la page n'a rien dessiné (blanc par défaut dans WebView2).
 pub const BACKGROUND: Color = Color(splash::BACKGROUND[0], splash::BACKGROUND[1], splash::BACKGROUND[2], 255);
 

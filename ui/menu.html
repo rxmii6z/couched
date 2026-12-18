@@ -23,9 +23,10 @@
           transition: transform 150ms ease, filter 150ms ease; }
   .card:focus { filter: none; transform: translateY(-.5vw); }
   .card .name { font-size: 1.4vw; font-weight: 700; }
-  .card .state { font-size: .95vw; opacity: .8; margin-top: .15vw; }
   .card svg.home { position: absolute; top: 1vw; left: 1.1vw; width: 2vw; height: 2vw; }
-  .card.running::after { content: ""; position: absolute; top: 1.1vw; right: 1.1vw; width: .7vw; height: .7vw; border-radius: 50%; background: #4ade80; box-shadow: 0 0 .8vw #4ade80; }
+  /* Icône d'état : pause pour un service ouvert en arrière-plan, lecture pour celui à l'écran. */
+  .card.running::after, .card.current::after { content: ""; position: absolute; top: 1vw; right: 1vw; width: 2vw; height: 2vw; background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Ccircle cx='12' cy='12' r='12' fill='%23000' fill-opacity='.6'/%3E%3Crect x='8' y='7' width='2.6' height='10' rx='1' fill='%23fff'/%3E%3Crect x='13.4' y='7' width='2.6' height='10' rx='1' fill='%23fff'/%3E%3C/svg%3E") center / contain no-repeat; }
+  .card.current::after { background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Ccircle cx='12' cy='12' r='12' fill='%23000' fill-opacity='.6'/%3E%3Cpath d='M9.5 7.2v9.6l7.6-4.8z' fill='%23fff'/%3E%3C/svg%3E"); }
   #help { display: flex; gap: 2.5vw; font-size: 1.15vw; opacity: .8; }
   #help > span, [data-pad] { display: flex; align-items: center; gap: .6vw; }
   .pad-icon, .pad-text { position: relative; top: .1vw; }
@@ -82,16 +83,14 @@
     // Un service masqué dans les réglages n'apparaît que s'il est ouvert.
     const shown = APPS.filter((a) => saved["show_" + a.id] !== "off" || isRunning(a.id));
     $("#cards").replaceChildren(...shown.map((a) => {
-      const b = document.createElement("button"), name = document.createElement("span"), st = document.createElement("span");
-      b.className = "card" + (isRunning(a.id) ? " running" : "");
+      const b = document.createElement("button"), name = document.createElement("span");
+      b.className = "card" + (isCurrent(a.id) ? " current" : isRunning(a.id) ? " running" : "");
       b.dataset.id = a.id;
       b.style.setProperty("--bg", a.bg);
       name.className = "name";
       name.textContent = t(a.name);
-      st.className = "state";
-      st.textContent = t(isCurrent(a.id) ? "À l'écran" : isRunning(a.id) ? "Ouverte, en pause" : a.id === "home" ? "Retour au lanceur" : "Ouvrir");
       if (a.id === "home") b.append(house());
-      b.append(name, st);
+      b.append(name);
       b.addEventListener("click", () => choose(a.id));
       b.addEventListener("focus", () => hints(a.id));
       return b;

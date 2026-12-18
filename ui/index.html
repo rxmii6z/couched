@@ -65,8 +65,8 @@
   .pv { --bg: linear-gradient(135deg, #0f79af, #0a2540); }
   .quit { --bg: linear-gradient(135deg, #2b2f3a, #161922); }
   .quit .logo { height: 40%; }
-  .tile.running::after { content: var(--t-paused); position: absolute; top: .5vw; right: .5vw; padding: .2vw .55vw; border-radius: 1vw; font-size: .75vw; font-weight: 600;
-                         background: rgba(0, 0, 0, .5); color: #86efac; }
+  /* Service ouvert en arrière-plan : icône pause. */
+  .tile.running::after { content: ""; position: absolute; top: .5vw; right: .5vw; width: 1.5vw; height: 1.5vw; background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Ccircle cx='12' cy='12' r='12' fill='%23000' fill-opacity='.6'/%3E%3Crect x='8' y='7' width='2.6' height='10' rx='1' fill='%23fff'/%3E%3Crect x='13.4' y='7' width='2.6' height='10' rx='1' fill='%23fff'/%3E%3C/svg%3E") center / contain no-repeat; }
   /* Ouverture d'un service : sa couleur s'assombrit, puis la page prend le relais. */
   #loading { position: fixed; inset: 0; z-index: 10; display: grid; place-content: center; justify-items: center; gap: 4vh; background: #0b0d14;
              opacity: 0; visibility: hidden; transition: opacity 250ms ease, visibility 250ms; }

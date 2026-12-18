@@ -16,7 +16,6 @@
     "Retour (ici : quitter)": "Back (here: quit)",
     "Menu rapide (dans une app)": "Quick menu (in an app)",
     "Fermer l'app": "Close app",
-    "En pause": "Paused",
     "Quitter Couched ?": "Quit Couched?",
     "Annuler": "Cancel",
     "Erreur : ": "Error: ",
@@ -24,9 +23,6 @@
     // Menu rapide
     "Menu rapide": "Quick menu",
     "Accueil": "Home",
-    "À l'écran": "On screen",
-    "Ouverte, en pause": "Open, paused",
-    "Retour au lanceur": "Back to the launcher",
     "Ouvrir": "Open",
     "Reprendre": "Resume",
     "Fermer le menu": "Close menu",
@@ -162,7 +158,6 @@
       lang = LANGS[value] ? value : system;
       if (!window.__COUCHED_KEYBOARD) return; // Page d'un service : ne pas toucher à son contenu.
       document.documentElement.lang = lang;
-      document.documentElement.style.setProperty("--t-paused", JSON.stringify(t("En pause")));
       translate();
     },
   };

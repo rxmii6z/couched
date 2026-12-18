@@ -127,7 +127,7 @@
     });
     helpEl = el("help");
     for (const [name, label] of [["a", "taper"], ["x", "effacer"], ["y", "espace"], ["lb", "majuscule"],
-      ["rb", "accents et symboles"], ["start", "valider"], ["b", "fermer"]]) {
+      ["rb", "symboles"], ["start", "valider"], ["b", "fermer"]]) {
       const hint = el("hint");
       hint.append(icon(name, ps), t(label));
       helpEl.appendChild(hint);

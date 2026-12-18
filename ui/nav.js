@@ -209,7 +209,7 @@
     if (window.navigation && navigation.canGoBack) { cur = null; return; }
     // Peut-être déjà la première page (impossible à savoir d'avance) : si rien ne bouge, accueil.
     backTimer = setTimeout(closeApp, 1500);
-    toast(t("Retour à l'accueil…"), 1500);
+    toast("⌂", 1200);
   }
 
   // ------------------------------------------------------------ lecteur vidéo
@@ -432,7 +432,7 @@
     for (const [name, ks] of systems) {
       try { await navigator.requestMediaKeySystemAccess(ks, cfg); out.push(name + " ✓"); } catch (e) { out.push(name + " ✗"); }
     }
-    toast("DRM : " + out.join("  ·  ") + "\n" + t(psButtons() ? "Touche PS : menu rapide" : "Menu : menu rapide"), 6000);
+    toast("DRM : " + out.join("  ·  "), 6000);
   }
 
   // ------------------------------------------------------------ passage d'une app à l'autre (apps.rs)

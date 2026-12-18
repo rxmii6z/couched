@@ -37,7 +37,7 @@
 
   function show() {
     button.hidden = !release;
-    if (release) button.textContent = t("Mise à jour {v} disponible").replace("{v}", release.version);
+    if (release) button.textContent = t("Mise à jour {v}").replace("{v}", release.version);
   }
 
   async function run() {

@@ -30,35 +30,34 @@
     ]],
     ["Animations", [
       ["fx", "Fond animé", "choice", "stars", [["none", "Aucun"], ["aurora", "Aurore"], ["stars", "Étoiles"], ["bubbles", "Bulles"], ["snow", "Neige"]]],
-      ["fxSpeed", "Vitesse du fond animé", "choice", "1", [["0.4", "Lente"], ["1", "Normale"], ["2.2", "Rapide"]]],
-      ["focusFx", "Tuile sélectionnée", "choice", "zoom", [["zoom", "Zoom"], ["lift", "Soulevée"], ["pulse", "Pulsation"], ["none", "Aucun effet"]]],
+      ["fxSpeed", "Vitesse", "choice", "1", [["0.4", "Lente"], ["1", "Normale"], ["2.2", "Rapide"]]],
+      ["focusFx", "Sélection", "choice", "zoom", [["zoom", "Zoom"], ["lift", "Soulevée"], ["pulse", "Pulsation"], ["none", "Aucun"]]],
       ["motion", "Transitions", "choice", calm ? "0" : "150", [["0", "Désactivées"], ["80", "Rapides"], ["150", "Normales"], ["320", "Douces"]]],
     ]],
     ["Apparence", [
-      ["accent", "Couleur de sélection", "color", "#ffffff", ACCENTS.map((c) => [c, c])],
-      ["tileStyle", "Style des tuiles", "choice", "color", [["color", "Coloré"], ["glass", "Verre"], ["dark", "Sombre"]]],
-      ["tileSize", "Taille des tuiles", "choice", "13", [["10", "Petite"], ["13", "Normale"], ["16", "Grande"]]],
+      ["accent", "Couleur", "color", "#ffffff", ACCENTS.map((c) => [c, c])],
+      ["tileStyle", "Tuiles", "choice", "color", [["color", "Coloré"], ["glass", "Verre"], ["dark", "Sombre"]]],
+      ["tileSize", "Taille", "choice", "13", [["10", "Petite"], ["13", "Normale"], ["16", "Grande"]]],
       ["corners", "Coins", "choice", "1.2", [["0.2", "Carrés"], ["1.2", "Arrondis"], ["2.6", "Très ronds"]]],
     ]],
     ["Accueil", [
-      ["startup", "Lancer Couched au démarrage de Windows", "startup", ""],
+      ["startup", "Démarrage auto", "startup", ""],
       ["lang", "Langue", "choice", "auto", [["auto", "Automatique"], ["fr", "Français"], ["en", "English"]]],
       ["title", "Titre", "text", "Couched"],
-      ["subtitle", "Sous-titre", "text", "Démo — test Netflix à la manette"],
-      ["clock", "Horloge", "choice", "hm", [["hm", "Heure"], ["hms", "Avec secondes"], ["off", "Masquée"]]],
+      ["clock", "Horloge", "choice", "hm", [["hm", "Heure"], ["hms", "Secondes"], ["off", "Masquée"]]],
       ["date", "Date", "choice", "off", ONOFF],
-      ["help", "Aide des boutons", "choice", "on", ONOFF],
-      ["updates", "Vérifier les mises à jour", "choice", "on", ONOFF],
-      ["show_netflix", "Afficher Netflix", "choice", "on", ONOFF],
-      ["show_prime", "Afficher Prime Video", "choice", "on", ONOFF],
-      ["show_youtube", "Afficher YouTube", "choice", "on", ONOFF],
+      ["help", "Aide", "choice", "on", ONOFF],
+      ["updates", "Mises à jour", "choice", "on", ONOFF],
+      ["show_netflix", "Netflix", "choice", "on", ONOFF],
+      ["show_prime", "Prime Video", "choice", "on", ONOFF],
+      ["show_youtube", "YouTube", "choice", "on", ONOFF],
     ]],
     ["Commandes", [
-      ["sound", "Sons de navigation", "choice", "0", [["0", "Non"], ["0.25", "Discrets"], ["0.7", "Forts"]]],
-      ["mouse", "Vitesse de la souris (pavé tactile)", "choice", "100", [["50", "Lente"], ["75", "Assez lente"], ["100", "Normale"], ["150", "Rapide"], ["200", "Très rapide"]]],
-      ["cursor", "Taille du pointeur", "choice", "64", [["40", "Petite"], ["64", "Grande"], ["96", "Énorme"]]],
-      ["buttons", "Boutons affichés", "choice", "auto", [["auto", "Automatique"], ["xbox", "Xbox"], ["ps", "PlayStation"]]],
-      ["keyboard", "Clavier à l'écran", "choice", "auto", [["auto", "Automatique"], ["azerty", "AZERTY"], ["qwerty", "QWERTY"]]],
+      ["sound", "Sons", "choice", "0", [["0", "Non"], ["0.25", "Discrets"], ["0.7", "Forts"]]],
+      ["mouse", "Souris", "choice", "100", [["50", "Lente"], ["75", "Assez lente"], ["100", "Normale"], ["150", "Rapide"], ["200", "Très rapide"]]],
+      ["cursor", "Pointeur", "choice", "64", [["40", "Petite"], ["64", "Grande"], ["96", "Énorme"]]],
+      ["buttons", "Boutons", "choice", "auto", [["auto", "Automatique"], ["xbox", "Xbox"], ["ps", "PlayStation"]]],
+      ["keyboard", "Clavier", "choice", "auto", [["auto", "Automatique"], ["azerty", "AZERTY"], ["qwerty", "QWERTY"]]],
     ]],
   ];
   const ITEMS = SECTIONS.flatMap(([, items]) => items);
@@ -137,7 +136,6 @@
     css("--motion", S.motion + "ms");
     Object.assign(root.dataset, { focusFx: S.focusFx, tileStyle: S.tileStyle });
     $("h1").textContent = S.title;
-    $(".sub").textContent = t(S.subtitle);
     $("#help").style.visibility = S.help === "on" ? "" : "hidden";
     window.__couchedUpdate?.set(S.updates === "on");
     for (const id of ["netflix", "prime", "youtube"]) $(`.tile[data-id="${id}"]`).hidden = S["show_" + id] === "off";
@@ -234,13 +232,12 @@
   // Miniatures chargées l'une après l'autre, pour ne pas garder toutes les photos en mémoire.
   async function pictures(item, box) {
     const token = ++thumbToken, alive = () => token === thumbToken;
-    const note = el("p", "note", t("Recherche de tes images…"));
+    const note = el("p", "note", t("Chargement…"));
     setTimeout(() => box.after(note), 0);
     const names = await invoke("list_pictures").catch(() => []);
     if (!alive()) return;
-    note.textContent = t(names.length
-      ? "Tes images récentes viennent du dossier Images de Windows."
-      : "Pour utiliser tes photos, ajoute-les au dossier Images de Windows.");
+    if (names.length) note.remove();
+    else note.textContent = t("Aucune photo");
     for (const name of names) {
       try {
         const bmp = await createImageBitmap(new Blob([await invoke("read_picture", { name })]), { resizeWidth: 320, resizeQuality: "medium" });
@@ -271,9 +268,9 @@
       content.append(el("h3", "", t(item[1])), box);
       BUILD[item[2]](item, box);
     }
-    const reset = el("button", "chip reset", t("Tout réinitialiser"));
+    const reset = el("button", "chip reset", t("Réinitialiser"));
     reset.addEventListener("click", () => {
-      if (!resetArmed) { resetArmed = true; reset.textContent = t("Appuie encore pour tout effacer"); return; }
+      if (!resetArmed) { resetArmed = true; reset.textContent = t("Confirmer ?"); return; }
       Object.assign(S, defaults);
       localStorage.removeItem(KEY);
       apply();

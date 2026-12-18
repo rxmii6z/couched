@@ -33,7 +33,6 @@
             font-size: 1vw; font-weight: 600; background: #facc15; color: #1a1300; }
   #update:focus { outline: none; }
   #time { font-size: 2.6vw; font-weight: 300; opacity: .85; font-variant-numeric: tabular-nums; }
-  .sub { margin-top: .4vh; opacity: .55; font-size: 1.2vw; }
   main { flex: 1; display: flex; flex-direction: column; justify-content: center; gap: 3vh; }
   h2 { margin: 0; font-size: 1.5vw; font-weight: 500; opacity: .7; }
   /* Tuiles façon Android TV : logo sur la couleur du service, nom sous la tuile sélectionnée. */
@@ -59,7 +58,6 @@
   .tile .label { position: absolute; left: .2vw; top: calc(100% + 1.4vh); white-space: nowrap; opacity: 0; transition: opacity var(--motion) ease; }
   .tile:focus .label { opacity: 1; }
   .tile .name { font-size: 1.2vw; font-weight: 600; }
-  .tile .tag { font-size: .9vw; opacity: .65; margin-left: .6vw; }
   .yt { --bg: #212121; }
   .nf { --bg: #000; }
   .pv { --bg: linear-gradient(135deg, #0f79af, #0a2540); }
@@ -130,7 +128,6 @@
   <header>
     <div>
       <h1>Couched</h1>
-      <div class="sub"></div>
     </div>
     <div id="clock"><div id="time"></div><div id="date"></div><button id="update" hidden></button></div>
   </header>
@@ -140,13 +137,13 @@
     <div class="row">
       <!-- Logos Netflix et YouTube : Simple Icons (CC0), marques de leurs propriétaires. -->
       <button class="tile nf" data-id="netflix" data-couched-first>
-        <span class="logo"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="#e50914" d="m5.398 0 8.348 23.602c2.346.059 4.856.398 4.856.398L10.113 0H5.398zm8.489 0v9.172l4.715 13.33V0h-4.715zM5.398 1.5V24c1.873-.225 2.81-.312 4.715-.398V14.83L5.398 1.5z"/></svg></span><span class="label"><span class="name">Netflix</span><span class="tag" data-t>Films et séries</span></span>
+        <span class="logo"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="#e50914" d="m5.398 0 8.348 23.602c2.346.059 4.856.398 4.856.398L10.113 0H5.398zm8.489 0v9.172l4.715 13.33V0h-4.715zM5.398 1.5V24c1.873-.225 2.81-.312 4.715-.398V14.83L5.398 1.5z"/></svg></span><span class="label"><span class="name">Netflix</span></span>
       </button>
       <button class="tile pv" data-id="prime">
-        <span class="logo"><b class="word">prime video</b></span><span class="label"><span class="name">Prime Video</span><span class="tag" data-t>Films et séries</span></span>
+        <span class="logo"><b class="word">prime video</b></span><span class="label"><span class="name">Prime Video</span></span>
       </button>
       <button class="tile yt" data-id="youtube">
-        <span class="logo"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="#fff" d="M8 7h9v10H8z"/><path fill="#ff0000" d="M23.498 6.186a3.016 3.016 0 0 0-2.122-2.136C19.505 3.545 12 3.545 12 3.545s-7.505 0-9.377.505A3.017 3.017 0 0 0 .502 6.186C0 8.07 0 12 0 12s0 3.93.502 5.814a3.016 3.016 0 0 0 2.122 2.136c1.871.505 9.376.505 9.376.505s7.505 0 9.377-.505a3.015 3.015 0 0 0 2.122-2.136C24 15.93 24 12 24 12s0-3.93-.502-5.814zM9.545 15.568V8.432L15.818 12l-6.273 3.568z"/></svg><b>YouTube</b></span><span class="label"><span class="name">YouTube</span><span class="tag" data-t>Interface TV</span></span>
+        <span class="logo"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="#fff" d="M8 7h9v10H8z"/><path fill="#ff0000" d="M23.498 6.186a3.016 3.016 0 0 0-2.122-2.136C19.505 3.545 12 3.545 12 3.545s-7.505 0-9.377.505A3.017 3.017 0 0 0 .502 6.186C0 8.07 0 12 0 12s0 3.93.502 5.814a3.016 3.016 0 0 0 2.122 2.136c1.871.505 9.376.505 9.376.505s7.505 0 9.377-.505a3.015 3.015 0 0 0 2.122-2.136C24 15.93 24 12 24 12s0-3.93-.502-5.814zM9.545 15.568V8.432L15.818 12l-6.273 3.568z"/></svg><b>YouTube</b></span><span class="label"><span class="name">YouTube</span></span>
       </button>
       <button class="tile quit" data-action="quit">
         <span class="logo"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 3v8M6.3 6.6a8 8 0 1 0 11.4 0"/></svg></span><span class="label"><span class="name" data-t>Quitter</span></span>
@@ -157,10 +154,9 @@
 
   <footer>
     <div id="help">
-    <span><span data-pad="a"></span><span data-t>Ouvrir / valider</span></span>
-    <span><span data-pad="b"></span><span data-t>Retour (ici : quitter)</span></span>
-    <span><span data-pad-menu></span><span data-t>Menu rapide (dans une app)</span></span>
-    <span id="help-close" hidden><span data-pad="x"></span><span data-t>Fermer l'app</span></span>
+    <span><span data-pad="a"></span><span data-t>Ouvrir</span></span>
+    <span><span data-pad="b"></span><span id="help-back" data-t>Quitter</span></span>
+    <span id="help-close" hidden><span data-pad="x"></span><span data-t>Fermer</span></span>
     </div>
     <button id="gear" data-t-label="Réglages">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"><path d="M9.97 4.68L10.21 1.55L13.79 1.55L14.03 4.68L15.75 5.39L18.12 3.34L20.66 5.88L18.61 8.25L19.32 9.97L22.45 10.21L22.45 13.79L19.32 14.03L18.61 15.75L20.66 18.12L18.12 20.66L15.75 18.61L14.03 19.32L13.79 22.45L10.21 22.45L9.97 19.32L8.25 18.61L5.88 20.66L3.34 18.12L5.39 15.75L4.68 14.03L1.55 13.79L1.55 10.21L4.68 9.97L5.39 8.25L3.34 5.88L5.88 3.34L8.25 5.39Z"/><circle cx="12" cy="12" r="3.2"/></svg>
@@ -241,6 +237,10 @@
     window.__couched.focus(show ? document.getElementById("quit-yes") : beforeQuit || document.querySelector(".tile:not([hidden])"));
   }
   const settings = window.__couchedSettings;
+  // B : « Quitter » sur l'accueil, « Retour » dans les réglages.
+  const backHint = document.getElementById("help-back");
+  new MutationObserver(() => { backHint.dataset.t = settings.isOpen ? "Retour" : "Quitter"; backHint.textContent = tr(backHint.dataset.t); })
+    .observe(document.getElementById("settings"), { attributes: true, attributeFilter: ["hidden"] });
   window.__couchedOnBack = () => {
     if (opening) return invoke("close_service", { id: opening }); // Annule l'ouverture.
     settings.isOpen ? settings.close() : toggleQuit(quit.hidden);

@@ -36,7 +36,7 @@ If a version is available on the [Releases page](https://github.com/rxmii6z/couc
 - Couched tells you when a new version is published: a yellow button appears under the clock and opens its download page. To update, run the newer installer. Your settings and sign-ins are kept.
 - To uninstall, use the Windows settings. You can choose to delete your Couched data too.
 
-To start Couched when you sign in to Windows, turn on **Start Couched with Windows** in the **Home** tab of the settings. Couched registers the executable you are running, so turn the setting on again if you move the file. To reach the launcher without typing a password, set up automatic sign-in in Windows.
+To start Couched when you sign in to Windows, turn on **Auto start** in the **Home** tab of the settings. Couched registers the executable you are running, so turn the setting on again if you move the file. To reach the launcher without typing a password, set up automatic sign-in in Windows.
 
 ## Building from source
 
@@ -117,7 +117,7 @@ Select the gear at the bottom right of the launcher. Changes apply immediately a
 | **Background** | Wallpaper, dimming, blur |
 | **Animations** | Animated background (stars by default, aurora, bubbles, snow, or none), its speed, the effect on the selected tile, transition speed |
 | **Appearance** | Highlight color, tile style, tile size, corners |
-| **Home** | Language, start with Windows, title, subtitle, clock, date, button hints, update check, which services are shown |
+| **Home** | Language, auto start, title, clock, date, button hints, update check, which services are shown |
 | **Controls** | Navigation sounds, touchpad mouse speed, pointer size, Xbox or PlayStation button symbols, AZERTY or QWERTY keyboard |
 
 LB / RB (L1 / R1) switch tabs, and B / ○ closes the panel. **Reset everything** restores the defaults, except for starting with Windows.

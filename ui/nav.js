@@ -193,6 +193,8 @@
   addEventListener("pagehide", cancelBack);
   function back() {
     if (isLauncher) return window.__couchedOnBack && window.__couchedOnBack();
+    // Page locale (films) : elle recule elle-même tant qu'elle le peut.
+    if (window.__couchedBack?.()) { cur = null; return; }
     const dlg = [...document.querySelectorAll('[role="dialog"],[aria-modal="true"]')].find((d) => d.getBoundingClientRect().width > 0);
     // Certains bandeaux (cookies) ne se ferment pas : au deuxième appui, on passe outre.
     const stuck = dlg === lastDlg && performance.now() - lastDlgAt < 5000;

@@ -17,6 +17,7 @@ It is built with Rust, [Tauri 2](https://tauri.app) and WebView2.
 - **Customizable launcher**: wallpaper, animated backgrounds, colors, tiles, sounds and more.
 - **Touchpad mouse** for DualShock 4 and DualSense controllers, with a large pointer you can see from the couch.
 - **A way home from any page**: press the PS button, or hold B / ○.
+- **Your own movies**: choose a folder, and Couched shows your movies with their poster, title and summary from Wikipedia, and plays them.
 - **No ads on YouTube**, thanks to the included [uBlock Origin](https://github.com/gorhill/uBlock).
 - **English and French interface**, chosen from your Windows language.
 
@@ -90,6 +91,18 @@ The Xbox button itself is reserved by Windows, so Couched uses the Menu button i
 | Y | △ | Show the position, the DRM in use and the video resolution |
 | B | ○ | Leave the player |
 
+The same controls work in **Movies**, your own films.
+
+### Your movies
+
+Choose the folder in **Settings → Home → Movies folder**, with the controller: pick a drive, open folders, then select **Choose**. A **Movies** tile appears on the home screen.
+
+- Couched finds video files up to four folders deep and skips files under 50 MB, such as trailers and extras.
+- It guesses each title and year from the file name, or from the folder name when the file is called `movie.mkv` or similar, then looks the movie up on Wikipedia. The summary is in French when the French article exists.
+- Couched remembers where you stopped. **Resume** picks up from there, and **Start over** plays from the beginning.
+- Couched plays MP4, MKV and WebM files with H.264, VP9 or AV1 video and AAC or Opus audio. HEVC video needs the HEVC Video Extensions from the Microsoft Store. Couched cannot play AC-3 or DTS sound, nor AVI files: use **Other player** to open the movie in the Windows default player.
+- External subtitles (`.srt`) are not supported yet.
+
 ### On-screen keyboard
 
 ![The on-screen keyboard](docs/images/keyboard.png)
@@ -117,7 +130,7 @@ Select the gear at the bottom right of the launcher. Changes apply immediately a
 | **Background** | Wallpaper, dimming, blur |
 | **Animations** | Animated background (stars by default, aurora, bubbles, snow, or none), its speed, the effect on the selected tile, transition speed |
 | **Appearance** | Highlight color, tile style, tile size, corners |
-| **Home** | Language, auto start, title, clock, date, button hints, update check, which services are shown |
+| **Home** | Language, auto start, title, clock, date, button hints, update check, which tiles are shown, the folder that holds your movies |
 | **Controls** | Navigation sounds, touchpad mouse speed, pointer size, Xbox or PlayStation button symbols, AZERTY or QWERTY keyboard |
 
 LB / RB (L1 / R1) switch tabs, and B / ○ closes the panel. **Reset everything** restores the defaults, except for starting with Windows.
@@ -168,6 +181,8 @@ If you move `couched.exe`, copy the `extensions` folder next to it.
 Couched has no telemetry and no server of its own.
 
 **Update check (on by default).** At startup and then once a day, Couched asks GitHub (`api.github.com`) for the number of the latest release. GitHub sees your IP address, as with any website. Nothing else is sent, and nothing is downloaded or installed automatically. Turn it off in **Settings → Home → Check for updates**.
+
+**Movies (only once you choose a folder).** To find a poster and a summary, Couched sends the title and year it guessed from each file name to Wikipedia (`en.wikipedia.org` and `fr.wikipedia.org`), once per movie. The results are kept on your PC. Your video files never leave your PC.
 
 **Streaming services.** You sign in directly on each service's website. Cookies and sessions are stored by WebView2 on your PC, in two folders:
 

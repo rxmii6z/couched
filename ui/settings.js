@@ -51,6 +51,8 @@
       ["show_netflix", "Netflix", "choice", "on", ONOFF],
       ["show_prime", "Prime Video", "choice", "on", ONOFF],
       ["show_youtube", "YouTube", "choice", "on", ONOFF],
+      ["show_films", "Films", "choice", "on", ONOFF],
+      ["films_dir", "Dossier films", "folder", ""],
     ]],
     ["Commandes", [
       ["sound", "Sons", "choice", "0", [["0", "Non"], ["0.25", "Discrets"], ["0.7", "Forts"]]],
@@ -68,6 +70,7 @@
     if (typeof v !== "string") return false;
     if (type === "startup") return false; // Enregistré dans Windows, pas ici.
     if (type === "text") return v.length <= 60;
+    if (type === "folder") return v.length < 1000;
     if (type === "wallpaper") return v in WALLPAPERS || v.startsWith("pic:");
     return options.some(([o]) => o === v);
   }
@@ -138,7 +141,8 @@
     $("h1").textContent = S.title;
     $("#help").style.visibility = S.help === "on" ? "" : "hidden";
     window.__couchedUpdate?.set(S.updates === "on");
-    for (const id of ["netflix", "prime", "youtube"]) $(`.tile[data-id="${id}"]`).hidden = S["show_" + id] === "off";
+    for (const id of ["netflix", "prime", "youtube", "films"]) $(`.tile[data-id="${id}"]`).hidden = S["show_" + id] === "off";
+    if (!S.films_dir) $('.tile[data-id="films"]').hidden = true;
     tick();
     window.__couchedFx.set(S.fx, +S.fxSpeed, S.accent);
     window.__couched.setPrefs(prefs());
@@ -217,6 +221,30 @@
         box.append(b);
       }
       invoke("get_startup").then(paint, () => {});
+    },
+    // Navigateur de dossiers à la manette : lecteurs, puis sous-dossiers.
+    folder(item, box) {
+      const name = (p) => p.replace(/[\\/]+$/, "").split(/[\\/]/).pop() || p;
+      const chip = (label, cls, click) => { const b = el("button", "chip" + (cls ? " " + cls : ""), label); b.addEventListener("click", click); box.append(b); return b; };
+      const draw = async (path) => {
+        const token = ++thumbToken;
+        if (path === null) {
+          box.replaceChildren();
+          return chip(S[item[0]] ? "📁 " + name(S[item[0]]) : t("Choisir"), "", () => draw(""));
+        }
+        const dirs = await invoke("list_dirs", { path: path || null }).catch(() => []);
+        if (token !== thumbToken) return;
+        box.replaceChildren();
+        let first = null;
+        if (path) {
+          first = chip("✓ " + t("Choisir"), "", () => { set(item[0], path); draw(null).then((b) => window.__couched.focus(b)); });
+          const up = path.replace(/[\\/]+$/, "").replace(/[^\\/]*$/, "");
+          chip("‹", "", () => draw(/^[A-Z]:[\\/]?$/i.test(path) ? "" : up));
+        }
+        for (const d of dirs) { const b = chip("📁 " + d.name, "", () => draw(d.path)); first = first || b; }
+        window.__couched.focus(first || box.firstChild);
+      };
+      draw(null);
     },
     wallpaper(item, box) {
       box.classList.add("thumbs");

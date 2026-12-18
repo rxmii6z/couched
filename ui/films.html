@@ -1,0 +1,71 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>Films</title>
+<style>
+  * { box-sizing: border-box; }
+  html, body { margin: 0; height: 100%; background: #0b0d14; color: #fff; font-family: "Segoe UI Variable Display", "Segoe UI", system-ui, sans-serif; overflow: hidden; }
+  button { font: inherit; color: inherit; border: 0; background: none; cursor: pointer; }
+  #backdrop { position: fixed; inset: -5vw; background: center / cover no-repeat; filter: blur(3vw) brightness(.35); opacity: 0; transition: opacity .5s; }
+  #backdrop.on { opacity: 1; }
+
+  /* Grille */
+  #grid-view { position: absolute; inset: 0; overflow-y: auto; padding: 6vh 6vw 10vh; scrollbar-width: none; }
+  h1 { margin: 0 0 3vh; font-size: 2.6vw; font-weight: 700; }
+  #grid { display: grid; grid-template-columns: repeat(auto-fill, 11vw); gap: 3vh 1.6vw; }
+  .film { width: 11vw; text-align: left; padding: 0; }
+  .film .poster { width: 11vw; aspect-ratio: 2 / 3; border-radius: .8vw; transition: transform .15s ease; }
+  .film:focus { outline: none; }
+  .film:focus .poster { transform: scale(1.06); }
+  .film .name { margin-top: 1vh; font-size: .95vw; font-weight: 600; opacity: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .film:focus .name { opacity: 1; }
+  .poster { display: block; background: linear-gradient(160deg, #2a3150, #141826) center / cover no-repeat; position: relative; overflow: hidden; }
+  .poster.none::after { content: attr(data-title); position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; text-align: center; padding: 1vw; font-size: 1.1vw; font-weight: 600; opacity: .85; }
+  .seen { position: absolute; left: 0; bottom: 0; height: .35vw; background: #e50914; }
+  #empty { font-size: 1.4vw; opacity: .6; }
+
+  /* Fiche */
+  #detail { position: absolute; inset: 0; display: flex; gap: 4vw; align-items: center; padding: 0 8vw; }
+  #detail .poster { flex: none; width: 22vw; aspect-ratio: 2 / 3; border-radius: 1.2vw; box-shadow: 0 2vw 4vw rgba(0, 0, 0, .6); }
+  #detail h2 { margin: 0; font-size: 3.2vw; line-height: 1.1; }
+  #meta { margin-top: 1.2vh; font-size: 1.2vw; opacity: .7; }
+  #desc { margin: 3vh 0 4vh; max-width: 52vw; font-size: 1.25vw; line-height: 1.5; opacity: .9;
+          display: -webkit-box; -webkit-line-clamp: 7; -webkit-box-orient: vertical; overflow: hidden; }
+  #actions { display: flex; gap: 1.2vw; }
+  #actions button { display: flex; align-items: center; gap: .7vw; padding: 1.1vh 1.8vw; border-radius: 3vw; font-size: 1.25vw; font-weight: 600; background: rgba(255, 255, 255, .12); }
+  #actions button:focus { outline: none; background: #fff; color: #000; }
+  #actions svg { width: 1.3vw; height: 1.3vw; }
+
+  #video { position: fixed; inset: 0; width: 100vw; height: 100vh; background: #000; }
+  [hidden] { display: none !important; }
+</style>
+</head>
+<body>
+<div id="backdrop"></div>
+
+<main id="grid-view">
+  <h1 id="heading"></h1>
+  <div id="grid"></div>
+  <p id="empty" hidden></p>
+</main>
+
+<section id="detail" hidden>
+  <div class="poster" id="d-poster"></div>
+  <div>
+    <h2 id="d-title"></h2>
+    <div id="meta"></div>
+    <p id="desc"></p>
+    <div id="actions">
+      <button id="play"><svg viewBox="0 0 24 24"><path d="M7 4.5v15l12.5-7.5z" fill="currentColor"/></svg><span></span></button>
+      <button id="restart"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12a8 8 0 1 0 2.4-5.7M4 4v4.5h4.5"/></svg><span></span></button>
+      <button id="external"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5"/></svg><span></span></button>
+    </div>
+  </div>
+</section>
+
+<video id="video" hidden></video>
+
+<script src="films.js"></script>
+</body>
+</html>

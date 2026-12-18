@@ -19,6 +19,9 @@ fn main() {
                 "get_startup",
                 "set_startup",
                 "open_release",
+                "list_dirs",
+                "list_films",
+                "open_external",
             ]),
         ),
     )

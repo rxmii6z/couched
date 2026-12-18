@@ -1,0 +1,6 @@
+{
+  "identifier": "films",
+  "description": "Page locale des films : liste du dossier choisi, lecteur externe, retour et menu rapide.",
+  "windows": ["app-films"],
+  "permissions": ["allow-go-home", "allow-toggle-menu", "allow-close-current", "allow-list-films", "allow-open-external"]
+}

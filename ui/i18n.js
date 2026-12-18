@@ -117,6 +117,16 @@
     "Clavier": "Keyboard",
     "Réinitialiser": "Reset",
     "Confirmer ?": "Confirm?",
+    // Films
+    "Films": "Movies",
+    "Dossier films": "Movies folder",
+    "Choisir": "Choose",
+    "Lire": "Play",
+    "Début": "Start over",
+    "Autre lecteur": "Other player",
+    "Aucun film": "No movies",
+    "Aucun dossier": "No folder",
+    "Format illisible": "Unsupported",
   };
   const LANGS = { fr: {}, en };
 

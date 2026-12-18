@@ -9,6 +9,7 @@
 
 mod apps;
 mod extensions;
+mod films;
 mod migrate;
 mod pictures;
 mod playstation;
@@ -157,8 +158,15 @@ fn main() {
             pictures::read_picture,
             startup::get_startup,
             startup::set_startup,
-            open_release
+            open_release,
+            films::list_dirs,
+            films::list_films,
+            films::open_external
         ])
+        // Films personnels : http://media.localhost/<chemin> (voir films.rs).
+        .register_asynchronous_uri_scheme_protocol("media", |_ctx, req, responder| {
+            thread::spawn(move || responder.respond(films::serve(&req)));
+        })
         .setup(|app| {
             splash::open();
             migrate::run(&app.config().identifier);

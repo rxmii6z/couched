@@ -61,6 +61,7 @@
     { id: "netflix", name: "Netflix", bg: "linear-gradient(135deg, #3b0a0a, #b20710)" },
     { id: "prime", name: "Prime Video", bg: "linear-gradient(135deg, #0f79af, #0a2540)" },
     { id: "youtube", name: "YouTube", bg: "linear-gradient(135deg, #e52d27, #8e0e00)" },
+    { id: "films", name: "Films", bg: "linear-gradient(135deg, #f59e0b, #b45309)" },
   ];
   const root = document.documentElement;
   let state = { running: [], current: null };
@@ -81,7 +82,7 @@
     let saved = {};
     try { saved = JSON.parse(localStorage.getItem("couched.settings")) || {}; } catch (e) {}
     // Un service masqué dans les réglages n'apparaît que s'il est ouvert.
-    const shown = APPS.filter((a) => saved["show_" + a.id] !== "off" || isRunning(a.id));
+    const shown = APPS.filter((a) => (saved["show_" + a.id] !== "off" && (a.id !== "films" || saved.films_dir)) || isRunning(a.id));
     $("#cards").replaceChildren(...shown.map((a) => {
       const b = document.createElement("button"), name = document.createElement("span");
       b.className = "card" + (isCurrent(a.id) ? " current" : isRunning(a.id) ? " running" : "");

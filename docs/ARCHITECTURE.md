@@ -174,8 +174,13 @@ Service pages are remote content, so they get as little access as possible:
 | Launcher | `launcher_ready`, `open_service`, `close_service`, `toggle_menu`, `set_prefs`, `go_home`, `quit_app`, `set_pointer_speed`, `list_pictures`, `read_picture`, `get_startup`, `set_startup`, and Tauri's core defaults |
 | Quick menu | `open_service`, `close_service`, `go_home`, `toggle_menu`, `close_menu` |
 | Service pages | `go_home`, `toggle_menu` and `close_current`, only from the domains listed in `capabilities/services.json` |
+| Movies page | `go_home`, `toggle_menu`, `close_current`, `list_films`, `open_external` |
 
 The worst a service page can do through this link is open the quick menu, return you to the launcher or close itself. `read_picture` only returns image files located inside the Pictures folder. Paths that lead outside it are refused.
+
+The launcher can also call `list_dirs`, which lists drives and folders for the folder picker.
+
+Movie files are served by the `media` protocol (`http://media.localhost/<path>`, `src/films.rs`), with byte ranges so the player can seek. It only serves video files inside the folder last passed to `list_films`. Only the Movies page may read the bytes; other pages could at most display a video whose exact path they know.
 
 Declaring the commands in `build.rs` is required: without it, Tauri rejects every call from a remote page.
 

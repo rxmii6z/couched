@@ -37,7 +37,9 @@ const LOAD_TIMEOUT: Duration = Duration::from_secs(12);
 const DEBOUNCE: Duration = Duration::from_millis(500);
 
 struct Service {
+    /// Adresse web, ou page de ui/ si `local`.
     url: &'static str,
+    local: bool,
     /// User-agent à présenter (celui de WebView2 par défaut).
     ua: Option<&'static str>,
     /// Voir ui/nav.js.
@@ -47,9 +49,10 @@ struct Service {
 
 fn service(id: &str) -> Option<Service> {
     Some(match id {
-        "youtube" => Service { url: "https://www.youtube.com/tv", ua: Some(TV_UA), mode: "keys", extensions: true },
-        "netflix" => Service { url: "https://www.netflix.com/browse", ua: None, mode: "spatial", extensions: false },
-        "prime" => Service { url: "https://www.primevideo.com/", ua: None, mode: "spatial", extensions: false },
+        "youtube" => Service { url: "https://www.youtube.com/tv", local: false, ua: Some(TV_UA), mode: "keys", extensions: true },
+        "netflix" => Service { url: "https://www.netflix.com/browse", local: false, ua: None, mode: "spatial", extensions: false },
+        "prime" => Service { url: "https://www.primevideo.com/", local: false, ua: None, mode: "spatial", extensions: false },
+        "films" => Service { url: "films.html", local: true, ua: None, mode: "spatial", extensions: false },
         _ => return None,
     })
 }
@@ -159,14 +162,19 @@ fn extensions_dir() -> Option<PathBuf> {
 }
 
 fn create(app: &AppHandle, id: &str, service: Service) -> Result<(), String> {
-    let url: Url = service.url.parse().map_err(|e| format!("{e}"))?;
     let extensions = service.extensions.then(extensions_dir).flatten();
-    // Avec des extensions, la page ne s'ouvre qu'une fois celles-ci chargées (voir extensions.rs).
-    let first = if extensions.is_some() { "about:blank".parse().unwrap() } else { url.clone() };
+    let (first, url) = if service.local {
+        (WebviewUrl::App(service.url.into()), None)
+    } else {
+        let url: Url = service.url.parse().map_err(|e| format!("{e}"))?;
+        // Avec des extensions, la page ne s'ouvre qu'une fois celles-ci chargées (voir extensions.rs).
+        let first = if extensions.is_some() { "about:blank".parse().unwrap() } else { url.clone() };
+        (WebviewUrl::External(first), Some(url))
+    };
     let script = format!("window.__COUCHED_MODE = {:?};\n{}{I18N_JS}\n{KEYBOARD_JS}\n{NAV_JS}", service.mode, prefs_script());
     let main = app.get_webview_window(MAIN).ok_or("launcher not found")?;
     let (handle, name) = (app.clone(), id.to_string());
-    let mut b = WebviewWindowBuilder::new(app, format!("{PREFIX}{id}"), WebviewUrl::External(first))
+    let mut b = WebviewWindowBuilder::new(app, format!("{PREFIX}{id}"), first)
         .title("Couched")
         .owner(&main)
         .map_err(|e| e.to_string())?
@@ -200,7 +208,7 @@ fn create(app: &AppHandle, id: &str, service: Service) -> Result<(), String> {
     }
     let w = b.build().map_err(|e| e.to_string())?;
     without_transitions(&w);
-    if let Some(dir) = extensions {
+    if let (Some(dir), Some(url)) = (extensions, url) {
         extensions::load_then_open(&w, dir, url);
     }
     focus_visible(app); // pour pouvoir annuler avec B pendant le chargement

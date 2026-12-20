@@ -53,6 +53,13 @@ fn service(id: &str) -> Option<Service> {
         "netflix" => Service { url: "https://www.netflix.com/browse", local: false, ua: None, mode: "spatial", extensions: false },
         "prime" => Service { url: "https://www.primevideo.com/", local: false, ua: None, mode: "spatial", extensions: false },
         "twitch" => Service { url: "https://www.twitch.tv/", local: false, ua: None, mode: "spatial", extensions: false },
+        "disney" => Service { url: "https://www.disneyplus.com/", local: false, ua: None, mode: "spatial", extensions: false },
+        "crunchyroll" => Service { url: "https://www.crunchyroll.com/", local: false, ua: None, mode: "spatial", extensions: false },
+        "canal" => Service { url: "https://www.canalplus.com/", local: false, ua: None, mode: "spatial", extensions: false },
+        "hbomax" => Service { url: "https://play.hbomax.com/", local: false, ua: None, mode: "spatial", extensions: false },
+        "appletv" => Service { url: "https://tv.apple.com/", local: false, ua: None, mode: "spatial", extensions: false },
+        "paramount" => Service { url: "https://www.paramountplus.com/", local: false, ua: None, mode: "spatial", extensions: false },
+        "adn" => Service { url: "https://animationdigitalnetwork.com/", local: false, ua: None, mode: "spatial", extensions: false },
         "films" => Service { url: "films.html", local: true, ua: None, mode: "spatial", extensions: false },
         _ => return None,
     })

@@ -3,6 +3,7 @@
 // Logos : Simple Icons (CC0), marques de leurs propriétaires.
 (() => {
   const svg = (body, attrs = "") => `<svg viewBox="0 0 24 24" aria-hidden="true" ${attrs}>${body}</svg>`;
+  const word = (id, name, bg, text, size = "") => ({ id, name, tile: bg, menu: bg, logo: `<b class="word ${size}">${text}</b>` });
   const APPS = [
     {
       id: "netflix", name: "Netflix", tile: "#000", menu: "linear-gradient(135deg, #3b0a0a, #b20710)",
@@ -20,6 +21,14 @@
       id: "twitch", name: "Twitch", tile: "linear-gradient(135deg, #9146ff, #3b1d73)", menu: "linear-gradient(135deg, #9146ff, #3b1d73)",
       logo: svg('<path fill="#fff" d="M11.571 4.714h1.715v5.143H11.57zm4.715 0H18v5.143h-1.714zM6 0L1.714 4.286v15.428h5.143V24l4.286-4.286h3.428L22.286 12V0zm14.571 11.143l-3.428 3.428h-3.429l-3 3v-3H6.857V1.714h13.714Z"/>') + "<b>Twitch</b>",
     },
+    // Nom écrit en guise de logo (pas d'image de marque) : couleur du service, police du lanceur.
+    word("disney", "Disney+", "linear-gradient(135deg, #0b3a8c, #050f2c)", "Disney+"),
+    word("crunchyroll", "Crunchyroll", "linear-gradient(135deg, #f78b2c, #d9480f)", "crunchyroll", "small"),
+    word("canal", "Canal+", "#000", "CANAL+"),
+    word("hbomax", "HBO Max", "linear-gradient(135deg, #1f3cff, #0a0f3d)", "HBO Max"),
+    word("appletv", "Apple TV", "linear-gradient(135deg, #2b2b2e, #0a0a0b)", "Apple TV"),
+    word("paramount", "Paramount+", "linear-gradient(135deg, #0a6cff, #00205b)", "Paramount+", "small"),
+    word("adn", "ADN", "linear-gradient(135deg, #1aa3ff, #0b3d91)", "ADN"),
     {
       id: "films", name: "Films", local: true, tile: "linear-gradient(135deg, #f59e0b, #b45309)", menu: "linear-gradient(135deg, #f59e0b, #b45309)",
       logo: svg('<rect x="3" y="4.5" width="18" height="15" rx="2"/><path d="M7 4.5v15M17 4.5v15M3 9h4M3 15h4M17 9h4M17 15h4"/>', 'fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"'),

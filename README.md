@@ -1,6 +1,6 @@
 # Couched
 
-Couched turns a Windows PC into a living-room media box you can control entirely with a game controller. It opens Netflix, Prime Video, YouTube and Twitch full screen, and adds controller navigation, an on-screen keyboard and a touchpad mouse on top of them.
+Couched turns a Windows PC into a living-room media box you can control entirely with a game controller. It opens Netflix, Prime Video, YouTube, Disney+, Crunchyroll, Canal+, HBO Max, Apple TV, Paramount+, ADN and Twitch full screen, and adds controller navigation, an on-screen keyboard and a touchpad mouse on top of them.
 
 It is built with Rust, [Tauri 2](https://tauri.app) and WebView2.
 

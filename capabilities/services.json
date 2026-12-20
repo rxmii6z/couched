@@ -3,7 +3,7 @@
   "description": "Pages externes des services : retour à l'accueil, menu rapide, se fermer soi-même.",
   "windows": ["app-*"],
   "remote": {
-    "urls": ["https://*.netflix.com", "https://*.youtube.com", "https://*.primevideo.com", "https://*.amazon.com", "https://*.amazon.fr", "https://*.twitch.tv"]
+    "urls": ["https://*.netflix.com", "https://*.youtube.com", "https://*.primevideo.com", "https://*.amazon.com", "https://*.amazon.fr", "https://*.twitch.tv", "https://*.disneyplus.com", "https://*.crunchyroll.com", "https://*.canalplus.com", "https://*.hbomax.com", "https://*.max.com", "https://*.apple.com", "https://*.paramountplus.com", "https://animationdigitalnetwork.com", "https://*.animationdigitalnetwork.com"]
   },
   "permissions": ["allow-go-home", "allow-toggle-menu", "allow-close-current"]
 }

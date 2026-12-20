@@ -89,7 +89,7 @@
 
   function drawRing() {
     if (!ensureUi()) return;
-    if (!cur || !cur.isConnected || MODE !== "spatial" || kb?.isOpen) { ring.style.display = "none"; return; }
+    if (!cur || !cur.isConnected || MODE !== "spatial" || kb?.isOpen || window.__couchedPlayer?.active) { ring.style.display = "none"; return; }
     const r = cur.getBoundingClientRect();
     Object.assign(ring.style, {
       borderRadius: Math.min((parseFloat(getComputedStyle(cur).borderTopLeftRadius) || 4) + 6, r.height / 2 + 6) + "px",
@@ -305,6 +305,8 @@
     if (action === "home") return invoke("toggle_menu");
     if (kb?.isOpen) return kb.handle(action);
     if (action === "start") return invoke("toggle_menu");
+    // Lecteur propre à la page (films) : il gère toutes les touches.
+    if (window.__couchedPlayer?.active && window.__couchedPlayer.handle(action)) return;
     if (isLauncher && action === "x") return window.__couchedOnX?.();
     if (isLauncher && action === "y") return window.__couchedOnY?.();
     if (isLauncher && REPEATS.has(action) && window.__couchedOnMove?.(action)) return;

@@ -104,7 +104,17 @@ Open the **Movies** app, or go to **Settings → Home → Movies folder** and se
 
 - Couched finds video files up to four folders deep and skips files under 50 MB, such as trailers and extras.
 - It guesses each title and year from the file name, or from the folder name when the file is called `movie.mkv` or similar, then looks the movie up on Wikipedia. The summary is in French when the French article exists.
-- Couched remembers where you stopped. **Resume** picks up from there, and **Start over** plays from the beginning.
+- Couched remembers where you stopped, even if you switch apps or close Couched. **Resume** picks up a few seconds before that point, and **Start over** plays from the beginning.
+- The player is made for the controller:
+
+  | Xbox | PlayStation | Action |
+  |---|---|---|
+  | A or X | ✕ or □ | Play / pause |
+  | Left / right | Left / right | Go back / forward 10 seconds. Keep pressing to move by 30, then 60 seconds; playback jumps when you stop |
+  | LB / RB | L1 / R1 | Go back / forward 1 minute |
+  | Down | Down | Move to the buttons: start over, back, play, forward, quit |
+  | Y | △ | Show the position and the resolution |
+  | B | ○ | Hide the controls, then quit the player |
 - Couched plays MP4, MKV and WebM files with H.264, VP9 or AV1 video and AAC or Opus audio. HEVC video needs the HEVC Video Extensions from the Microsoft Store. Couched cannot play AC-3 or DTS sound, nor AVI files: use **Other player** to open the movie in the Windows default player.
 - External subtitles (`.srt`) are not supported yet.
 

@@ -133,6 +133,8 @@
     "Aucun film": "No movies",
     "Aucun dossier": "No folder",
     "Format illisible": "Unsupported",
+    "Fin à {h}": "Ends at {h}",
+    "Reste {n} min": "{n} min left",
   };
   const LANGS = { fr: {}, en };
 

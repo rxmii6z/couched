@@ -37,7 +37,37 @@
   #actions button:focus { outline: none; background: #fff; color: #000; }
   #actions svg { width: 1.3vw; height: 1.3vw; }
 
-  #video { position: fixed; inset: 0; width: 100vw; height: 100vh; background: #000; }
+  #d-progress { width: 22vw; height: .45vh; margin-top: 1.6vh; border-radius: 1vh; background: rgba(255, 255, 255, .2); overflow: hidden; }
+  #d-progress i { display: block; height: 100%; background: #e50914; }
+
+  /* Lecteur : la vidéo, et par-dessus les commandes qui disparaissent pendant la lecture. */
+  #player { position: fixed; inset: 0; background: #000; }
+  #player:not(.ui) { cursor: none; }
+  #video { width: 100%; height: 100%; display: block; }
+  #osd { position: absolute; inset: 0; display: flex; flex-direction: column; justify-content: space-between; padding: 6vh 5vw 5vh;
+         background: linear-gradient(rgba(0, 0, 0, .7), transparent 22%, transparent 55%, rgba(0, 0, 0, .85));
+         opacity: 0; transition: opacity .3s ease; pointer-events: none; }
+  .ui #osd { opacity: 1; pointer-events: auto; }
+  #p-title { font-size: 2vw; font-weight: 700; text-shadow: 0 .2vw 1vw #000; }
+  #bar { position: relative; height: .6vh; min-height: 4px; border-radius: 1vh; background: rgba(255, 255, 255, .22); cursor: pointer; transition: height .15s ease; }
+  #bar.focus { height: 1vh; }
+  #bar i { position: absolute; left: 0; top: 0; bottom: 0; border-radius: inherit; }
+  #buf { background: rgba(255, 255, 255, .35); }
+  #done { background: #e50914; }
+  #knob { position: absolute; top: 50%; width: 1.6vw; height: 1.6vw; margin: -.8vw 0 0 -.8vw; border-radius: 50%; background: #fff;
+          transform: scale(0); transition: transform .15s ease; box-shadow: 0 0 1vw rgba(0, 0, 0, .6); }
+  #bar.focus #knob { transform: scale(1); }
+  #tip { position: absolute; bottom: 2.6vh; transform: translateX(-50%); padding: .5vh .8vw; border-radius: .5vw; background: #fff; color: #000;
+         font-size: 1.2vw; font-weight: 700; font-variant-numeric: tabular-nums; }
+  #times { display: flex; justify-content: space-between; margin-top: 1.4vh; font-size: 1.2vw; opacity: .85; font-variant-numeric: tabular-nums; }
+  #controls { display: flex; justify-content: center; align-items: center; gap: 1.6vw; margin-top: 2vh; }
+  #controls button { width: 4vw; height: 4vw; border-radius: 50%; display: grid; place-items: center; background: rgba(255, 255, 255, .12); transition: transform .15s ease; }
+  #controls button.big { width: 5vw; height: 5vw; }
+  #controls button.focus { background: #fff; color: #000; transform: scale(1.08); }
+  #controls svg { width: 45%; height: 45%; }
+  #c-play .i-play, .paused #c-play .i-pause { display: none; }
+  .paused #c-play .i-play { display: block; }
+  #t-end { text-align: center; margin-top: 1.4vh; font-size: 1.05vw; opacity: .6; }
   [hidden] { display: none !important; }
 </style>
 </head>
@@ -55,6 +85,7 @@
   <div>
     <h2 id="d-title"></h2>
     <div id="meta"></div>
+    <div id="d-progress" hidden><i></i></div>
     <p id="desc"></p>
     <div id="actions">
       <button id="play"><svg viewBox="0 0 24 24"><path d="M7 4.5v15l12.5-7.5z" fill="currentColor"/></svg><span></span></button>
@@ -64,7 +95,24 @@
   </div>
 </section>
 
-<video id="video" hidden></video>
+<section id="player" hidden>
+  <video id="video"></video>
+  <div id="osd">
+    <div id="p-title"></div>
+    <div>
+      <div id="bar"><i id="buf"></i><i id="done"></i><span id="knob"></span><span id="tip" hidden></span></div>
+      <div id="times"><span id="t-now"></span><span id="t-left"></span></div>
+      <div id="controls">
+        <button id="c-restart" tabindex="-1"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12a8 8 0 1 0 2.4-5.7M4 4v4.5h4.5"/></svg></button>
+        <button id="c-back" tabindex="-1"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M11.5 6v12L3 12zM21 6v12l-8.5-6z"/></svg></button>
+        <button id="c-play" class="big" tabindex="-1"><svg class="i-pause" viewBox="0 0 24 24" fill="currentColor"><rect x="6" y="5" width="4" height="14" rx="1"/><rect x="14" y="5" width="4" height="14" rx="1"/></svg><svg class="i-play" viewBox="0 0 24 24" fill="currentColor"><path d="M7 4.5v15l12.5-7.5z"/></svg></button>
+        <button id="c-fwd" tabindex="-1"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M12.5 6v12L21 12zM3 6v12l8.5-6z"/></svg></button>
+        <button id="c-exit" tabindex="-1"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+      </div>
+      <div id="t-end"></div>
+    </div>
+  </div>
+</section>
 
 <script src="films.js"></script>
 </body>

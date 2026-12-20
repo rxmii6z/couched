@@ -183,6 +183,8 @@ The launcher can also call `list_dirs`, which lists drives and folders for the f
 
 Movie files are served by the `media` protocol (`http://media.localhost/<path>`, `src/films.rs`), with byte ranges so the player can seek. It only serves video files inside the folder last passed to `list_films`. Only the Movies page may read the bytes; other pages could at most display a video whose exact path they know.
 
+Files WebView2 cannot decode go through `src/stream.rs`. `media_info` runs `ffmpeg -i` on the file and reads the codecs, the duration and the audio languages. If the file can be played as is, the page uses the `media` protocol. Otherwise it gets the address of a local server (`127.0.0.1`, random port, random token in the path) that streams FFmpeg's fragmented MP4 output from `?t=<seconds>`. The video is copied when the browser can decode it, otherwise encoded to H.264 with the first hardware encoder that works (NVENC, Quick Sync, AMF) or x264. Only one conversion runs at a time. Such a stream cannot seek, so the player keeps its own timeline: each seek reloads the stream from the new position. If direct playback fails anyway (no picture, or no sound), the player switches to the converted stream at the same position.
+
 Declaring the commands in `build.rs` is required: without it, Tauri rejects every call from a remote page.
 
 ## Browser extensions

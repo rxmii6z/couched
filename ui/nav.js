@@ -44,7 +44,8 @@
           background:rgba(15,15,20,.92);color:#fff;font:600 22px/1.45 "Segoe UI",system-ui,sans-serif;padding:14px 26px;
           border-radius:14px;pointer-events:none;opacity:0;transition:opacity .25s;white-space:pre-line;text-align:center}
         html, html *{cursor:url("${cursor()}") ${tip} ${tip},auto!important}
-        html.couched-pad, html.couched-pad *{cursor:none!important}
+        html.couched-pad, html.couched-pad *, html.couched-idle, html.couched-idle *{cursor:none!important}
+        #couched-ghost{position:fixed;pointer-events:none;z-index:2147483647;opacity:0}
         html::-webkit-scrollbar, body::-webkit-scrollbar{display:none!important}`;
       root.appendChild(st);
     }
@@ -60,6 +61,37 @@
     ensureUi();
     drawHints();
   }
+  // Pointeur immobile 3 s, ou manette utilisée : il s'efface en fondu. Pendant le mouvement, c'est le vrai
+  // pointeur (aucun retard) ; pour le fondu, une copie dessinée à sa place prend le relais.
+  let mouseX = -1, mouseY = -1, idleTimer = 0, ghost = null, cursorShown = true;
+  function fadeCursor() {
+    clearTimeout(idleTimer);
+    const root = document.documentElement;
+    if (!cursorShown || !ensureUi()) return;
+    cursorShown = false;
+    root.classList.add("couched-idle");
+    if (mouseX < 0) return;
+    const px = cursorPx(), tip = Math.round((px / 64) * 5);
+    if (!ghost || !ghost.isConnected) { ghost = document.createElement("img"); ghost.id = "couched-ghost"; ghost.alt = ""; root.appendChild(ghost); }
+    ghost.src = cursor();
+    Object.assign(ghost.style, { left: mouseX - tip + "px", top: mouseY - tip + "px", width: px + "px", height: px + "px", transition: "none", opacity: "1" });
+    ghost.getBoundingClientRect();
+    ghost.style.transition = `opacity ${Math.max(150, prefs.motion * 3)}ms ease`;
+    ghost.style.opacity = "0";
+  }
+  function wakeCursor(e) {
+    mouseX = e.clientX;
+    mouseY = e.clientY;
+    if (!cursorShown) {
+      cursorShown = true;
+      document.documentElement.classList.remove("couched-idle");
+      if (ghost) { ghost.style.transition = "none"; ghost.style.opacity = "0"; }
+    }
+    clearTimeout(idleTimer);
+    idleTimer = setTimeout(fadeCursor, 3000);
+  }
+  addEventListener("mousedown", wakeCursor, true);
+
   function toast(msg, ms = 1800) {
     if (!ensureUi()) return;
     toastEl.textContent = msg;
@@ -301,6 +333,7 @@
 
   // ------------------------------------------------------------ dispatch
   function act(action) {
+    fadeCursor();
     document.documentElement && document.documentElement.classList.add("couched-pad");
     if (action === "home") return invoke("toggle_menu");
     if (kb?.isOpen) return kb.handle(action);
@@ -331,7 +364,8 @@
     if (at === mouseAt) return;
     const first = !mouseAt;
     mouseAt = at;
-    if (first) return;
+    if (first) { mouseX = e.clientX; mouseY = e.clientY; clearTimeout(idleTimer); idleTimer = setTimeout(fadeCursor, 3000); return; }
+    wakeCursor(e);
     document.documentElement.classList.remove("couched-pad");
     if (MODE !== "spatial" || kb?.isOpen) return;
     const t = e.target.closest && e.target.closest(SEL);

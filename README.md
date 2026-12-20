@@ -55,7 +55,7 @@ To create the installer, you also need [Node.js](https://nodejs.org):
 powershell -ExecutionPolicy Bypass -File scripts\build-installer.ps1
 ```
 
-The result is in `target\release\bundle\nsis`. The script uses the Tauri CLI, which downloads NSIS the first time. It also keeps your Windows user name out of the executable, where the compiler would otherwise write it.
+The result is in `target\release\bundle\nsis`. The script uses the Tauri CLI, which downloads NSIS the first time. It also downloads [FFmpeg](https://www.gyan.dev/ffmpeg/builds/) 9.1 once into `ffmpeg\` and checks its SHA-256. `cargo run` uses the FFmpeg in your `PATH`, if any. It also keeps your Windows user name out of the executable, where the compiler would otherwise write it.
 
 ## Controls
 
@@ -115,7 +115,8 @@ Open the **Movies** app, or go to **Settings → Home → Movies folder** and se
   | Down | Down | Move to the buttons: start over, back, play, forward, quit |
   | Y | △ | Show the position and the resolution |
   | B | ○ | Hide the controls, then quit the player |
-- Couched plays MP4, MKV and WebM files with H.264, VP9 or AV1 video and AAC or Opus audio. HEVC video needs the HEVC Video Extensions from the Microsoft Store. Couched cannot play AC-3 or DTS sound, nor AVI files: use **Other player** to open the movie in the Windows default player.
+- Couched plays MP4, MKV and WebM files with H.264, VP9 or AV1 video and AAC, MP3 or Opus sound directly. Other files, such as AVI, Xvid, HEVC, MPEG-2, AC-3, DTS or TrueHD, are converted while you watch by the included [FFmpeg](https://ffmpeg.org): the sound only when the picture can be played as is, otherwise the picture too, with your graphics card when it can (NVIDIA, Intel or AMD). Converted movies are shown in 1080p at most, with stereo sound. **Other player** still opens the movie in the Windows default player.
+- When a movie has several audio tracks, Couched picks the one in the interface language, otherwise the default one.
 - External subtitles (`.srt`) are not supported yet.
 
 ### On-screen keyboard
@@ -229,5 +230,7 @@ Couched is free software, released under the [GNU General Public License, versio
 `extensions/ublock` is an unmodified copy of the official Chromium build of [uBlock Origin 1.77.4](https://github.com/gorhill/uBlock/releases/tag/1.77.4), by Raymond Hill and contributors. It is also licensed under the [GNU GPL version 3](extensions/ublock/LICENSE.txt), and its source code is [available here](https://github.com/gorhill/uBlock/tree/1.77.4). The filter lists and libraries it contains have their own licenses, named in their files.
 
 Couched is not affiliated with or endorsed by the uBlock Origin project.
+
+The installer includes `ffmpeg.exe` from the [FFmpeg 9.1 "essentials" build by gyan.dev](https://www.gyan.dev/ffmpeg/builds/), licensed under the GNU GPL version 3 (its license is installed as `ffmpeg\LICENSE.txt`). Its source code is [available from FFmpeg](https://ffmpeg.org/download.html#releases) and the build configuration from gyan.dev. Couched runs it as a separate program.
 
 The Netflix and YouTube logos come from [Simple Icons](https://simpleicons.org) (CC0). They are trademarks of their owners and are used only to identify the services.

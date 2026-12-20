@@ -195,7 +195,7 @@ pub async fn list_films(dir: String) -> Result<Vec<Film>, String> {
 }
 
 /// Le fichier, s'il s'agit d'une vidéo du dossier de films.
-fn allowed(path: &str) -> Option<PathBuf> {
+pub(crate) fn allowed(path: &str) -> Option<PathBuf> {
     let root = ROOT.lock().unwrap_or_else(|e| e.into_inner()).clone()?;
     let p = std::fs::canonicalize(path).ok()?;
     (p.starts_with(&root) && p.is_file() && is_video(&p)).then_some(p)

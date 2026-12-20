@@ -196,11 +196,43 @@
   const clock = (s) => { s = Math.max(0, Math.floor(s || 0)); const h = Math.floor(s / 3600), m = Math.floor((s % 3600) / 60), x = s % 60;
     return (h ? h + ":" + String(m).padStart(2, "0") : m) + ":" + String(x).padStart(2, "0"); };
 
-  function play(fromStart) {
-    const f = current, p = pos[f.path];
-    video.src = "http://media.localhost/" + encodeURIComponent(f.path.replace(/\\/g, "/")).replace(/%2F/g, "/").replace(/%3A/g, ":");
+  // Source : le fichier lu directement, ou le flux converti par FFmpeg (src/stream.rs). Un flux converti
+  // repart de zéro à chaque recherche : `base` est sa position de départ dans le film.
+  let source = { direct: true, url: null, duration: 0 }, base = 0, playToken = 0;
+  const now = () => (source.direct ? 0 : base) + video.currentTime;
+  const dur = () => (source.direct && Number.isFinite(video.duration) && video.duration) || source.duration || 0;
+  const fileUrl = (f) => "http://media.localhost/" + encodeURIComponent(f.path.replace(/\\/g, "/")).replace(/%2F/g, "/").replace(/%3A/g, ":");
+  const canHevc = () => { try { return MediaSource.isTypeSupported('video/mp4; codecs="hvc1.1.6.L93.B0"'); } catch (e) { return false; } };
+  async function describe(f, force) {
+    try { return await invoke("media_info", { path: f.path, hevc: canHevc(), force, lang: lang() }); }
+    catch (e) { return force ? null : { direct: true, url: null, duration: 0 }; } // FFmpeg absent : on tente la lecture directe.
+  }
+  function startAt(at) {
+    if (source.direct) { video.src = fileUrl(current); video.currentTime = at; }
+    else { base = at; video.src = source.url + "?t=" + at.toFixed(1); }
+    video.play().catch(() => {});
+  }
+  function seekTo(at) {
+    at = Math.min(Math.max(0, at), Math.max(0, dur() - 1));
+    if (source.direct) video.currentTime = at;
+    else { const paused = video.paused; startAt(at); spinner(true); if (paused) video.addEventListener("playing", () => video.pause(), { once: true }); }
+  }
+  // La lecture directe a échoué (image ou son illisible) : on passe au flux converti, au même endroit.
+  async function convert() {
+    if (!source.direct || !playing()) return false;
+    const at = now(), token = playToken, info = await describe(current, true);
+    if (!info || token !== playToken || !playing()) return !!info;
+    source = info;
+    soundChecked = false;
+    startAt(at);
+    spinner(true);
+    return true;
+  }
+
+  async function play(fromStart) {
+    const f = current, p = pos[f.path], token = ++playToken;
     // On reprend quelques secondes avant, pour retrouver le fil.
-    video.currentTime = !fromStart && p ? Math.max(0, p.t - 5) : 0;
+    const at = !fromStart && p ? Math.max(0, p.t - 5) : 0;
     $("#p-title").textContent = info(f).title;
     // La fiche s'éloigne, le noir arrive, puis l'image.
     vanish($("#detail"), [{ opacity: 1, transform: "none" }, { opacity: 0, transform: "scale(1.04)" }], 300);
@@ -216,11 +248,14 @@
     zone = "bar";
     btn = PLAY_BTN;
     document.activeElement?.blur();
-    video.play().catch(() => {});
     showUi();
+    source = await describe(f, false);
+    if (token !== playToken || !playing()) return;
+    startAt(at);
   }
   function stop() {
     remember(true);
+    playToken++;
     clearTimeout(uiTimer);
     clearTimeout(scrubTimer);
     scrub = null;
@@ -244,11 +279,12 @@
   }
   function remember(force) {
     const f = current;
-    if (!f || !video.duration || (!force && Date.now() - lastSave < 5000)) return;
+    const d = dur(), at = now();
+    if (!f || !d || (!force && Date.now() - lastSave < 5000)) return;
     lastSave = Date.now();
     // Presque fini : vu, on repartira du début.
-    if (video.currentTime > video.duration - Math.min(180, video.duration * 0.1)) delete pos[f.path];
-    else pos[f.path] = { t: Math.floor(video.currentTime), d: Math.floor(video.duration) };
+    if (at > d - Math.min(180, d * 0.1)) delete pos[f.path];
+    else pos[f.path] = { t: Math.floor(at), d: Math.floor(d) };
     save(POS_KEY, pos);
   }
 
@@ -267,9 +303,9 @@
   }
   function render() {
     if (!playing()) return;
-    const d = video.duration || 0, at = scrub ?? video.currentTime, pct = (x) => (d ? Math.min(100, (x / d) * 100) : 0) + "%";
+    const d = dur(), at = scrub ?? now(), off = source.direct ? 0 : base, pct = (x) => (d ? Math.min(100, (x / d) * 100) : 0) + "%";
     let buffered = 0;
-    for (let i = 0; i < video.buffered.length; i++) if (video.buffered.start(i) <= video.currentTime + 1) buffered = Math.max(buffered, video.buffered.end(i));
+    for (let i = 0; i < video.buffered.length; i++) if (video.buffered.start(i) <= video.currentTime + 1) buffered = Math.max(buffered, off + video.buffered.end(i));
     $("#buf").style.width = pct(buffered);
     $("#done").style.width = $("#knob").style.left = pct(at);
     $("#tip").hidden = scrub === null;
@@ -288,11 +324,11 @@
 
   // Gauche / droite : 10 s, puis 30 s et 60 s si on insiste. La vidéo ne bouge qu'une fois la position choisie.
   function seekBy(dir, fixed) {
-    const now = performance.now();
-    streak = now - lastStep < 450 ? streak + 1 : 0;
-    lastStep = now;
-    const step = fixed || (streak < 6 ? 10 : streak < 16 ? 30 : 60), d = video.duration || 0;
-    scrub = Math.min(Math.max(0, (scrub ?? video.currentTime) + dir * step), Math.max(0, d - 1));
+    const at = performance.now();
+    streak = at - lastStep < 450 ? streak + 1 : 0;
+    lastStep = at;
+    const step = fixed || (streak < 6 ? 10 : streak < 16 ? 30 : 60), d = dur();
+    scrub = Math.min(Math.max(0, (scrub ?? now()) + dir * step), Math.max(0, d - 1));
     showUi();
     clearTimeout(scrubTimer);
     scrubTimer = setTimeout(commit, 700);
@@ -300,8 +336,9 @@
   function commit() {
     clearTimeout(scrubTimer);
     if (scrub === null) return;
-    video.currentTime = scrub;
+    const to = scrub;
     scrub = null;
+    seekTo(to);
     showUi();
   }
   function togglePause() {
@@ -331,17 +368,17 @@
   function seekHint() {
     const el = $("#jump");
     if (scrub === null) { el.classList.remove("on"); return; }
-    const delta = Math.round(scrub - video.currentTime);
+    const delta = Math.round(scrub - now());
     const abs = Math.abs(delta);
     el.textContent = (delta >= 0 ? "+" : "−") + (abs < 60 ? abs + " s" : clock(abs));
     el.classList.toggle("left", delta < 0);
     el.classList.add("on");
   }
   const ACTIONS = {
-    "c-restart": () => { video.currentTime = 0; showUi(); },
-    "c-back": () => { video.currentTime = Math.max(0, video.currentTime - 10); pulse("c-back"); showUi(); },
+    "c-restart": () => { seekTo(0); showUi(); },
+    "c-back": () => { seekTo(now() - 10); pulse("c-back"); showUi(); },
     "c-play": () => { pulse("c-play"); togglePause(); },
-    "c-fwd": () => { video.currentTime = Math.min(video.duration - 1, video.currentTime + 10); pulse("c-fwd"); showUi(); },
+    "c-fwd": () => { seekTo(now() + 10); pulse("c-fwd"); showUi(); },
     "c-exit": exit,
   };
   const pulse = (id) => anim($("#" + id), [{ transform: "scale(.85)" }, { transform: "scale(1.08)" }], 260, { fill: "none" });
@@ -361,7 +398,7 @@
       case "rb": seekBy(1, 60); break;
       case "down": if (visible) zone = "buttons"; showUi(); break;
       case "up": zone = "bar"; showUi(); break;
-      case "y": window.__couched.toast([clock(video.currentTime) + " / " + clock(video.duration), video.videoHeight ? video.videoHeight + "p" : ""].filter(Boolean).join("  ·  "), 2500); break;
+      case "y": window.__couched.toast([clock(now()) + " / " + clock(dur()), source.direct ? "" : "FFmpeg", video.videoHeight ? video.videoHeight + "p" : ""].filter(Boolean).join("  ·  "), 2500); break;
       case "b":
         // Recherche en cours : annulée. Commandes affichées pendant la lecture : cachées. Sinon : on quitte.
         if (scrub !== null) { clearTimeout(scrubTimer); scrub = null; showUi(); }
@@ -372,7 +409,7 @@
     }
     return true;
   }
-  window.__couchedPlayer = { get active() { return playing(); }, handle };
+  window.__couchedPlayer = { get active() { return playing(); }, handle, get state() { return { direct: source.direct, t: now(), d: dur() }; } };
 
   // Clavier et souris, pour qui n'a pas de manette sous la main.
   const KEYMAP = { ArrowLeft: "left", ArrowRight: "right", ArrowUp: "up", ArrowDown: "down", Enter: "a", " ": "x", Escape: "b", Backspace: "b", PageUp: "lb", PageDown: "rb" };
@@ -387,7 +424,7 @@
   bar.addEventListener("click", (e) => {
     e.stopPropagation();
     const r = bar.getBoundingClientRect();
-    if (video.duration) { video.currentTime = ((e.clientX - r.left) / r.width) * video.duration; showUi(); }
+    if (dur()) { seekTo(((e.clientX - r.left) / r.width) * dur()); showUi(); }
   });
 
   for (const ev of ["timeupdate", "progress", "durationchange"]) video.addEventListener(ev, render);
@@ -401,18 +438,20 @@
     // Pistes AC-3 / DTS : l'image passe mais pas le son.
     if (!soundChecked && video.currentTime > 6) {
       soundChecked = true;
-      if (video.webkitAudioDecodedByteCount === 0) window.__couched.toast("🔇", 3000);
+      if (video.webkitAudioDecodedByteCount === 0) convert().then((ok) => ok || window.__couched.toast("🔇", 3000));
     }
   });
   video.addEventListener("ended", () => { remember(true); exit(); });
   // Image non décodée (HEVC sans l'extension de Windows) : le son passe sur un écran noir.
   video.addEventListener("timeupdate", () => { if (video.currentTime > 2 && !video.videoWidth) unsupported(); });
   video.addEventListener("error", unsupported);
-  function unsupported() {
+  async function unsupported() {
+    if (!playing() || exiting) return;
+    if (source.direct && await convert()) return;
     if (!playing()) return;
     stop();
     window.__couched.toast(t("Format illisible"), 3000);
-    showDetail(current, false);
+    showDetail(current, false, "player");
     setTimeout(() => window.__couched.focus($("#external")), 150);
   }
 

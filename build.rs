@@ -22,6 +22,7 @@ fn main() {
                 "list_dirs",
                 "list_films",
                 "open_external",
+                "media_info",
             ]),
         ),
     )

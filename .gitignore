@@ -1,4 +1,6 @@
 /target
+# Téléchargé par scripts/build-installer.ps1.
+/ffmpeg/
 # Seul uBlock Origin est fourni : les extensions ajoutées par chacun restent sur son PC.
 /extensions/*
 !/extensions/ublock/

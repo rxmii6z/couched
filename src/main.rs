@@ -15,6 +15,7 @@ mod pictures;
 mod playstation;
 mod splash;
 mod startup;
+mod stream;
 
 use std::sync::atomic::{AtomicBool, Ordering};
 use std::thread;
@@ -161,7 +162,8 @@ fn main() {
             open_release,
             films::list_dirs,
             films::list_films,
-            films::open_external
+            films::open_external,
+            stream::media_info
         ])
         // Films personnels : http://media.localhost/<chemin> (voir films.rs).
         .register_asynchronous_uri_scheme_protocol("media", |_ctx, req, responder| {
@@ -170,6 +172,7 @@ fn main() {
         .setup(|app| {
             splash::open();
             migrate::run(&app.config().identifier);
+            stream::init(app.handle());
             open_launcher(app.handle())?;
             let handle = app.handle().clone();
             thread::spawn(move || {

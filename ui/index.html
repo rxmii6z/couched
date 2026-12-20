@@ -291,9 +291,17 @@
     homeEl.inert = open;
     window.__couched.focus(focus);
   }
+  // Tuiles qui arrivent l'une après l'autre (vitesse : réglage « Transitions »).
+  function cascade(tiles, from) {
+    const ms = parseFloat(getComputedStyle(root).getPropertyValue("--motion")) || 0;
+    if (!ms) return;
+    tiles.forEach((t, i) => t.animate([{ opacity: 0, translate: from }, { opacity: 1, translate: "0 0" }],
+      { duration: ms * 3.2, delay: i * ms * 0.35, easing: "cubic-bezier(.2, .8, .2, 1)", fill: "backwards" }));
+  }
   function openApps() {
     const id = document.activeElement?.dataset?.id;
     showApps(true, (id && allRow.querySelector(`[data-id="${id}"]`)) || allRow.firstElementChild);
+    cascade([...allRow.children], "0 4vh");
   }
   function closeApps() {
     const id = document.activeElement?.dataset?.id;
@@ -377,7 +385,7 @@
   Promise.race([settings.ready, new Promise((r) => setTimeout(r, 2000))])
     .then(() => invoke("launcher_ready"))
     .catch(() => {})
-    .then(() => document.documentElement.classList.remove("boot"));
+    .then(() => { document.documentElement.classList.remove("boot"); cascade([...favRow.children], "3vw 0"); });
   addEventListener("focus", () => { if (!document.activeElement || document.activeElement === document.body) window.__couched.onHome(); });
 </script>
 </body>

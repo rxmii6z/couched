@@ -11,6 +11,27 @@
   const save = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} };
   let films = [], current = null, loadedDir;
 
+  // ------------------------------------------------------------ animations
+  // Durées suivies du réglage « Transitions » du lanceur (0 : aucune animation).
+  const speed = () => { const m = window.__COUCHED_PREFS?.motion; return m === undefined ? 1 : Math.min(1.6, m / 150); };
+  document.documentElement.style.setProperty("--m", speed());
+  const EASE = "cubic-bezier(.2, .8, .2, 1)";
+  function anim(el, frames, ms, opts = {}) {
+    const d = ms * speed();
+    if (!el || !d) return Promise.resolve();
+    return el.animate(frames, { duration: d, easing: EASE, fill: "backwards", ...opts }).finished.catch(() => {});
+  }
+  // Éléments qui arrivent l'un après l'autre, en montant.
+  function rise(els, step = 45, from = "2.5vh") {
+    els.filter(Boolean).forEach((el, i) => anim(el, [{ opacity: 0, transform: `translateY(${from})` }, { opacity: 1, transform: "none" }], 420, { delay: i * step * speed() }));
+  }
+  // Disparition, puis `hidden`.
+  async function vanish(el, frames, ms) {
+    await anim(el, frames || [{ opacity: 1 }, { opacity: 0 }], ms || 200, { fill: "forwards" });
+    el.hidden = true;
+    el.getAnimations().forEach((a) => a.cancel());
+  }
+
   // ------------------------------------------------------------ nom de fichier → titre et année
   const JUNK = /\b(2160p|1080p|720p|576p|480p|4k|uhd|hdr\d*|dv|10bit|bluray|blu-ray|bdrip|brrip|bdremux|remux|webrip|web-dl|webdl|web|hdtv|dvdrip|dvd|hdlight|x264|x265|h264|h265|hevc|avc|aac\d*|ac3|eac3|ddp?\d?|dts\S*|truehd|atmos|multi|vff|vfq|vfi|vf2|vf|vostfr|vo|truefrench|french|subfrench|english|proper|repack|extended|unrated|remastered|imax|internal|complete)\b.*$/i;
   function guess(f) {
@@ -83,8 +104,14 @@
   // ------------------------------------------------------------ affichage
   const info = (f) => ({ ...guess(f), ...(meta[f.path]?.title ? meta[f.path] : {}) });
   function poster(el, f) {
-    const m = info(f);
-    el.style.backgroundImage = m.poster ? `url("${m.poster}")` : "";
+    const m = info(f), url = m.poster ? `url("${m.poster}")` : "";
+    // Affiche trouvée après coup : elle apparaît en fondu une fois chargée.
+    if (url && el.style.backgroundImage !== url && el.isConnected) {
+      const img = new Image();
+      img.onload = () => anim(el, [{ filter: "brightness(.2) blur(.6vw)" }, { filter: "none" }], 600);
+      img.src = m.poster;
+    }
+    el.style.backgroundImage = url;
     el.classList.toggle("none", !m.poster);
     el.dataset.title = m.title;
   }
@@ -109,15 +136,20 @@
       const done = progress(f);
       if (done > 0.02) { const s = document.createElement("i"); s.className = "seen"; s.style.width = done * 100 + "%"; p.append(s); }
       b.append(p, n);
-      b.addEventListener("click", () => showDetail(f, true));
+      b.addEventListener("click", () => showDetail(f, true, b));
       return b;
     }));
   }
+  function enterGrid() {
+    rise([$("#heading"), ...[...document.querySelectorAll(".film")].slice(0, 24)], 30, "3vh");
+  }
 
-  function showDetail(f, focus) {
+  // `from` : la tuile de la grille (l'affiche s'agrandit jusqu'à sa place) ou "player" (retour du lecteur).
+  function showDetail(f, focus, from) {
     current = f;
-    const m = info(f), p = pos[f.path];
-    $("#grid-view").hidden = true;
+    const m = info(f), p = pos[f.path], wasHidden = $("#detail").hidden;
+    const start = from instanceof Element ? from.querySelector(".poster").getBoundingClientRect() : null;
+    if (!$("#grid-view").hidden) vanish($("#grid-view"), [{ opacity: 1, transform: "none" }, { opacity: 0, transform: "scale(.97)" }], 260);
     $("#detail").hidden = false;
     poster($("#d-poster"), f);
     $("#backdrop").style.backgroundImage = m.poster ? `url("${m.poster}")` : "";
@@ -132,15 +164,27 @@
     $("#play span").textContent = t(resume ? "Reprendre" : "Lire");
     $("#restart").hidden = !resume;
     if (focus) window.__couched.focus($("#play"));
+    if (!wasHidden && !from) return; // simple mise à jour (infos arrivées de Wikipédia)
+    const dp = $("#d-poster");
+    if (start) {
+      // L'affiche part de sa place dans la grille.
+      const end = dp.getBoundingClientRect();
+      anim(dp, [{ transform: `translate(${start.left - end.left}px, ${start.top - end.top}px) scale(${start.width / end.width})`, transformOrigin: "0 0" },
+        { transform: "none", transformOrigin: "0 0" }], 520);
+    } else anim(dp, [{ opacity: 0, transform: "scale(.94)" }, { opacity: 1, transform: "none" }], 450);
+    rise([$("#d-title"), $("#meta"), $("#d-progress"), $("#desc"), $("#actions")], 55);
   }
   function showGrid() {
     const was = current;
     current = null;
-    $("#detail").hidden = true;
+    vanish($("#detail"), [{ opacity: 1, transform: "none" }, { opacity: 0, transform: "translateX(3vw)" }], 220);
     $("#backdrop").classList.remove("on");
     $("#grid-view").hidden = false;
     grid();
-    window.__couched.focus((was && $(`.film[data-i="${films.indexOf(was)}"]`)) || $(".film"));
+    const back = (was && $(`.film[data-i="${films.indexOf(was)}"]`)) || $(".film");
+    anim($("#grid-view"), [{ opacity: 0, transform: "scale(1.03)" }, { opacity: 1, transform: "none" }], 380);
+    if (back) anim(back.querySelector(".poster"), [{ transform: "scale(1.25)", opacity: .4 }, { transform: "scale(1.06)", opacity: 1 }], 480);
+    window.__couched.focus(back);
   }
 
   // ------------------------------------------------------------ lecteur
@@ -158,9 +202,15 @@
     // On reprend quelques secondes avant, pour retrouver le fil.
     video.currentTime = !fromStart && p ? Math.max(0, p.t - 5) : 0;
     $("#p-title").textContent = info(f).title;
-    $("#detail").hidden = true;
+    // La fiche s'éloigne, le noir arrive, puis l'image.
+    vanish($("#detail"), [{ opacity: 1, transform: "none" }, { opacity: 0, transform: "scale(1.04)" }], 300);
     $("#backdrop").classList.remove("on");
     playerEl.hidden = false;
+    anim(playerEl, [{ opacity: 0 }, { opacity: 1 }], 380);
+    video.style.opacity = 0;
+    video.addEventListener("playing", () => anim(video, [{ opacity: 0, transform: "scale(1.02)" }, { opacity: 1, transform: "none" }], 700).then(() => {}), { once: true });
+    video.addEventListener("playing", () => (video.style.opacity = ""), { once: true });
+    spinner(true);
     soundChecked = false;
     scrub = null;
     zone = "bar";
@@ -180,7 +230,18 @@
     playerEl.hidden = true;
     playerEl.classList.remove("ui");
   }
-  function exit() { stop(); showDetail(current, true); }
+  let exiting = false;
+  async function exit() {
+    if (exiting) return;
+    exiting = true;
+    remember(true);
+    video.pause();
+    await anim(playerEl, [{ opacity: 1 }, { opacity: 0 }], 260, { fill: "forwards" });
+    stop();
+    playerEl.getAnimations().forEach((a) => a.cancel());
+    exiting = false;
+    showDetail(current, true, "player");
+  }
   function remember(force) {
     const f = current;
     if (!f || !video.duration || (!force && Date.now() - lastSave < 5000)) return;
@@ -221,6 +282,8 @@
     playerEl.classList.toggle("paused", video.paused);
     bar.classList.toggle("focus", zone === "bar");
     ctls.forEach((b, i) => b.classList.toggle("focus", zone === "buttons" && i === btn));
+    playerEl.classList.toggle("scrubbing", scrub !== null);
+    seekHint();
   }
 
   // Gauche / droite : 10 s, puis 30 s et 60 s si on insiste. La vidéo ne bouge qu'une fois la position choisie.
@@ -243,16 +306,45 @@
   }
   function togglePause() {
     commit();
-    if (video.paused) video.play().catch(() => {}); else video.pause();
+    const was = video.paused;
+    if (was) video.play().catch(() => {}); else video.pause();
+    flash(was ? "play" : "pause");
     showUi();
+  }
+  // Grand symbole au centre, qui grossit et s'efface (lecture, pause).
+  function flash(kind) {
+    const el = $("#flash");
+    el.dataset.kind = kind;
+    anim(el, [{ opacity: 1, transform: "translate(-50%, -50%) scale(.7)" }, { opacity: 0, transform: "translate(-50%, -50%) scale(1.25)" }], 650, { fill: "none", easing: "ease-out" });
+  }
+  // Rond qui tourne quand la vidéo attend des données.
+  let spinTimer = 0;
+  function spinner(on) {
+    clearTimeout(spinTimer);
+    // Petit délai : pas de clignotement pour une attente très courte.
+    if (on) spinTimer = setTimeout(() => $("#spin").classList.add("on"), 250);
+    else $("#spin").classList.remove("on");
+  }
+  for (const ev of ["waiting", "seeking"]) video.addEventListener(ev, () => spinner(true));
+  for (const ev of ["playing", "seeked", "canplay", "pause"]) video.addEventListener(ev, () => spinner(false));
+  // Décalage choisi pendant une recherche (« +30 s »), du côté où l'on va.
+  function seekHint() {
+    const el = $("#jump");
+    if (scrub === null) { el.classList.remove("on"); return; }
+    const delta = Math.round(scrub - video.currentTime);
+    const abs = Math.abs(delta);
+    el.textContent = (delta >= 0 ? "+" : "−") + (abs < 60 ? abs + " s" : clock(abs));
+    el.classList.toggle("left", delta < 0);
+    el.classList.add("on");
   }
   const ACTIONS = {
     "c-restart": () => { video.currentTime = 0; showUi(); },
-    "c-back": () => { video.currentTime = Math.max(0, video.currentTime - 10); showUi(); },
-    "c-play": togglePause,
-    "c-fwd": () => { video.currentTime = Math.min(video.duration - 1, video.currentTime + 10); showUi(); },
+    "c-back": () => { video.currentTime = Math.max(0, video.currentTime - 10); pulse("c-back"); showUi(); },
+    "c-play": () => { pulse("c-play"); togglePause(); },
+    "c-fwd": () => { video.currentTime = Math.min(video.duration - 1, video.currentTime + 10); pulse("c-fwd"); showUi(); },
     "c-exit": exit,
   };
+  const pulse = (id) => anim($("#" + id), [{ transform: "scale(.85)" }, { transform: "scale(1.08)" }], 260, { fill: "none" });
   ctls.forEach((b, i) => b.addEventListener("click", (e) => { e.stopPropagation(); btn = i; ACTIONS[b.id](); }));
 
   function handle(action) {
@@ -347,6 +439,7 @@
     $("#empty").hidden = films.length > 0;
     $("#empty").textContent = t(dir ? "Aucun film" : "Aucun dossier");
     grid();
+    enterGrid();
     window.__couched.focus($(".film"));
     films.forEach(fetchMeta);
   }

@@ -24,6 +24,11 @@ static ROOT: Mutex<Option<PathBuf>> = Mutex::new(None);
 pub struct Folder {
     name: String,
     path: String,
+    /// Lecteurs seulement : nom de la partition (ou du partage réseau) et type.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    label: Option<String>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    kind: Option<&'static str>,
 }
 
 #[derive(serde::Serialize)]
@@ -51,7 +56,10 @@ pub async fn list_dirs(path: Option<String>) -> Result<Vec<Folder>, String> {
         return Ok(('A'..='Z')
             .map(|l| format!("{l}:\\"))
             .filter(|d| Path::new(d).is_dir())
-            .map(|d| Folder { name: d.trim_end_matches('\\').to_string(), path: d })
+            .map(|d| {
+                let (label, kind) = drive::describe(&d);
+                Folder { name: d.trim_end_matches('\\').to_string(), path: d, label, kind: Some(kind) }
+            })
             .collect());
     };
     let mut dirs: Vec<Folder> = std::fs::read_dir(&path)
@@ -60,11 +68,92 @@ pub async fn list_dirs(path: Option<String>) -> Result<Vec<Folder>, String> {
         .filter(|e| e.file_type().is_ok_and(|t| t.is_dir()))
         .filter_map(|e| {
             let name = e.file_name().to_string_lossy().into_owned();
-            (!hidden(&name)).then(|| Folder { name, path: e.path().to_string_lossy().into_owned() })
+            (!hidden(&name)).then(|| Folder { name, path: e.path().to_string_lossy().into_owned(), label: None, kind: None })
         })
         .collect();
     dirs.sort_by_key(|d| d.name.to_lowercase());
     Ok(dirs)
+}
+
+/// Nom et type d'un lecteur (« C:\ »), pour le choix du dossier.
+mod drive {
+    use std::{mem, ptr};
+    use windows_sys::Win32::Foundation::{CloseHandle, INVALID_HANDLE_VALUE};
+    use windows_sys::Win32::NetworkManagement::WNet::WNetGetConnectionW;
+    use windows_sys::Win32::Storage::FileSystem::{
+        BusTypeUsb, CreateFileW, GetDriveTypeW, GetVolumeInformationW, FILE_SHARE_READ, FILE_SHARE_WRITE, OPEN_EXISTING,
+    };
+    use windows_sys::Win32::System::Ioctl::{
+        PropertyStandardQuery, StorageDeviceProperty, IOCTL_STORAGE_QUERY_PROPERTY, STORAGE_DEVICE_DESCRIPTOR, STORAGE_PROPERTY_QUERY,
+    };
+    use windows_sys::Win32::System::IO::DeviceIoControl;
+
+    const REMOVABLE: u32 = 2;
+    const REMOTE: u32 = 4;
+    const CDROM: u32 = 5;
+
+    fn wide(s: &str) -> Vec<u16> {
+        s.encode_utf16().chain(Some(0)).collect()
+    }
+    fn text(buf: &[u16]) -> Option<String> {
+        let s = String::from_utf16_lossy(&buf[..buf.iter().position(|&c| c == 0).unwrap_or(buf.len())]);
+        (!s.trim().is_empty()).then(|| s.trim().to_string())
+    }
+
+    /// `root` : « C:\ ». Type : disk, usb, network ou optical.
+    pub fn describe(root: &str) -> (Option<String>, &'static str) {
+        let letter = root.trim_end_matches('\\');
+        match unsafe { GetDriveTypeW(wide(root).as_ptr()) } {
+            // Lecteur réseau : le partage (nas\films) plutôt que le nom de volume du serveur.
+            REMOTE => (share(letter), "network"),
+            CDROM => (volume(root), "optical"),
+            REMOVABLE => (volume(root), "usb"),
+            _ => (volume(root), if usb(letter) { "usb" } else { "disk" }),
+        }
+    }
+
+    fn volume(root: &str) -> Option<String> {
+        let mut name = [0u16; 261];
+        let ok = unsafe {
+            GetVolumeInformationW(wide(root).as_ptr(), name.as_mut_ptr(), name.len() as u32, ptr::null_mut(), ptr::null_mut(), ptr::null_mut(), ptr::null_mut(), 0)
+        };
+        if ok == 0 { None } else { text(&name) }
+    }
+
+    fn share(letter: &str) -> Option<String> {
+        let mut buf = [0u16; 1024];
+        let mut len = buf.len() as u32;
+        if unsafe { WNetGetConnectionW(wide(letter).as_ptr(), buf.as_mut_ptr(), &mut len) } != 0 {
+            return None;
+        }
+        // « \\nas\films » devient « nas\films ».
+        text(&buf).map(|s| s.trim_start_matches('\\').to_string())
+    }
+
+    /// Disque dur externe : Windows le dit « fixe », mais il est branché en USB.
+    fn usb(letter: &str) -> bool {
+        unsafe {
+            let h = CreateFileW(wide(&format!("\\\\.\\{letter}")).as_ptr(), 0, FILE_SHARE_READ | FILE_SHARE_WRITE, ptr::null(), OPEN_EXISTING, 0, ptr::null_mut());
+            if h == INVALID_HANDLE_VALUE {
+                return false;
+            }
+            let query = STORAGE_PROPERTY_QUERY { PropertyId: StorageDeviceProperty, QueryType: PropertyStandardQuery, AdditionalParameters: [0] };
+            let mut out: STORAGE_DEVICE_DESCRIPTOR = mem::zeroed();
+            let mut got = 0u32;
+            let ok = DeviceIoControl(
+                h,
+                IOCTL_STORAGE_QUERY_PROPERTY,
+                &query as *const _ as _,
+                mem::size_of_val(&query) as u32,
+                &mut out as *mut _ as _,
+                mem::size_of_val(&out) as u32,
+                &mut got,
+                ptr::null_mut(),
+            );
+            CloseHandle(h);
+            ok != 0 && out.BusType == BusTypeUsb
+        }
+    }
 }
 
 fn walk(dir: &Path, depth: usize, out: &mut Vec<Film>) {

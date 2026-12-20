@@ -122,6 +122,8 @@
     "Dossier films": "Movies folder",
     "Choisir": "Choose",
     "Localiser": "Browse",
+    "Disque": "Disk",
+    "Réseau": "Network",
     "Retirer": "Remove",
     "Accès refusé": "Access denied",
     "Lire": "Play",

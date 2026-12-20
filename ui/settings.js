@@ -278,17 +278,23 @@
   const picker = (() => {
     const box = $("#picker"), list = $("#picker-list"), where = $("#picker-path");
     const ICON = {
-      drive: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="6" width="18" height="12" rx="2"/><circle cx="17" cy="12" r="1.2" fill="currentColor"/></svg>',
+      disk: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="6" width="18" height="12" rx="2"/><circle cx="17" cy="12" r="1.2" fill="currentColor"/></svg>',
+      usb: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="7" y="9" width="10" height="13" rx="2"/><path d="M9 9V3h6v6M11 5.5h.01M13 5.5h.01"/></svg>',
+      network: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="4" y="3" width="16" height="7" rx="1.5"/><rect x="4" y="14" width="16" height="7" rx="1.5"/><path d="M8 6.5h.01M8 17.5h.01"/></svg>',
+      optical: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="2.5"/></svg>',
       dir: '<svg viewBox="0 0 24 24" fill="currentColor" opacity=".85"><path d="M3 6a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg>',
       ok: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6"><path d="M5 12l5 5 9-10"/></svg>',
     };
     let key = null, from = null, path = "", token = 0;
     const isDrive = (p) => /^[A-Z]:\\?$/i.test(p);
     const parent = (p) => (isDrive(p) ? "" : p.replace(/[\\/]+$/, "").replace(/[\\/][^\\/]*$/, "") || "").replace(/^([A-Z]:)$/i, "$1\\");
-    function row(icon, label, cls, click) {
+    const KINDS = { disk: "Disque", usb: "USB", network: "Réseau", optical: "DVD" };
+    function row(icon, label, cls, click, sub) {
       const b = el("button", "dir" + (cls ? " " + cls : ""));
       b.innerHTML = ICON[icon];
-      b.append(el("span", "", label));
+      const text = el("span", "", label);
+      if (sub) text.append(el("small", "", sub));
+      b.append(text);
       b.addEventListener("click", click);
       list.append(b);
       return b;
@@ -304,7 +310,8 @@
       list.scrollTop = 0;
       let first = p ? row("ok", t("Choisir"), "pick", () => { set(key, path); close(); }) : null, target = null;
       for (const d of dirs || []) {
-        const b = row(p ? "dir" : "drive", d.name, "", () => draw(d.path));
+        const b = p ? row("dir", d.name, "", () => draw(d.path))
+          : row(ICON[d.kind] ? d.kind : "disk", d.label || d.name, "drive", () => draw(d.path), [d.label && d.name, t(KINDS[d.kind] || "Disque")].filter(Boolean).join(" · "));
         b.dataset.path = d.path;
         first = first || b;
         if (d.path === focusPath) target = b;

@@ -222,29 +222,18 @@
       }
       invoke("get_startup").then(paint, () => {});
     },
-    // Navigateur de dossiers à la manette : lecteurs, puis sous-dossiers.
+    // Le dossier se choisit dans un écran à part (picker) : un bouton ici, plus « Retirer » s'il y en a un.
     folder(item, box) {
       const name = (p) => p.replace(/[\\/]+$/, "").split(/[\\/]/).pop() || p;
-      const chip = (label, cls, click) => { const b = el("button", "chip" + (cls ? " " + cls : ""), label); b.addEventListener("click", click); box.append(b); return b; };
-      const draw = async (path) => {
-        const token = ++thumbToken;
-        if (path === null) {
-          box.replaceChildren();
-          return chip(S[item[0]] ? "📁 " + name(S[item[0]]) : t("Choisir"), "", () => draw(""));
-        }
-        const dirs = await invoke("list_dirs", { path: path || null }).catch(() => []);
-        if (token !== thumbToken) return;
-        box.replaceChildren();
-        let first = null;
-        if (path) {
-          first = chip("✓ " + t("Choisir"), "", () => { set(item[0], path); draw(null).then((b) => window.__couched.focus(b)); });
-          const up = path.replace(/[\\/]+$/, "").replace(/[^\\/]*$/, "");
-          chip("‹", "", () => draw(/^[A-Z]:[\\/]?$/i.test(path) ? "" : up));
-        }
-        for (const d of dirs) { const b = chip("📁 " + d.name, "", () => draw(d.path)); first = first || b; }
-        window.__couched.focus(first || box.firstChild);
-      };
-      draw(null);
+      const pick = el("button", "chip", S[item[0]] ? "📁 " + name(S[item[0]]) : t("Localiser"));
+      pick.addEventListener("click", () => picker.open(item[0], pick));
+      box.append(pick);
+      if (S[item[0]]) {
+        const off = el("button", "chip", t("Retirer"));
+        off.addEventListener("click", () => { set(item[0], ""); show(tab); window.__couched.focus(content.querySelector(`[data-key-folder="${item[0]}"]`)); });
+        box.append(off);
+      }
+      pick.dataset.keyFolder = item[0];
     },
     wallpaper(item, box) {
       box.classList.add("thumbs");
@@ -283,6 +272,72 @@
       if (!alive()) return;
     }
   }
+
+  // ------------------------------------------------------------ choix d'un dossier
+  // Plein écran : les lecteurs, puis leurs dossiers. B remonte d'un cran, puis ferme.
+  const picker = (() => {
+    const box = $("#picker"), list = $("#picker-list"), where = $("#picker-path");
+    const ICON = {
+      drive: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="6" width="18" height="12" rx="2"/><circle cx="17" cy="12" r="1.2" fill="currentColor"/></svg>',
+      dir: '<svg viewBox="0 0 24 24" fill="currentColor" opacity=".85"><path d="M3 6a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg>',
+      ok: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6"><path d="M5 12l5 5 9-10"/></svg>',
+    };
+    let key = null, from = null, path = "", token = 0;
+    const isDrive = (p) => /^[A-Z]:\\?$/i.test(p);
+    const parent = (p) => (isDrive(p) ? "" : p.replace(/[\\/]+$/, "").replace(/[\\/][^\\/]*$/, "") || "").replace(/^([A-Z]:)$/i, "$1\\");
+    function row(icon, label, cls, click) {
+      const b = el("button", "dir" + (cls ? " " + cls : ""));
+      b.innerHTML = ICON[icon];
+      b.append(el("span", "", label));
+      b.addEventListener("click", click);
+      list.append(b);
+      return b;
+    }
+    async function draw(p, focusPath) {
+      const me = ++token;
+      const dirs = await invoke("list_dirs", { path: p || null }).catch(() => null);
+      if (me !== token) return;
+      if (!dirs && p && focusPath && !path) return draw("", null); // Dossier enregistré disparu : on repart des lecteurs.
+      path = p;
+      where.textContent = p || "";
+      list.replaceChildren();
+      list.scrollTop = 0;
+      let first = p ? row("ok", t("Choisir"), "pick", () => { set(key, path); close(); }) : null, target = null;
+      for (const d of dirs || []) {
+        const b = row(p ? "dir" : "drive", d.name, "", () => draw(d.path));
+        b.dataset.path = d.path;
+        first = first || b;
+        if (d.path === focusPath) target = b;
+      }
+      if (!dirs || !dirs.length) list.append(el("p", "note", t(dirs ? "Aucun dossier" : "Accès refusé")));
+      window.__couched.focus(target || first || list);
+    }
+    function close() {
+      token++;
+      box.hidden = true;
+      list.replaceChildren();
+      show(tab);
+      window.__couched.focus(content.querySelector(`[data-key-folder="${key}"]`) || from);
+      key = null;
+    }
+    return {
+      get shown() { return !box.hidden; },
+      open(k, button) {
+        key = k;
+        from = button;
+        path = "";
+        box.hidden = false;
+        // On repart du dossier déjà choisi, s'il existe encore.
+        draw(S[k] ? parent(S[k]) : "", S[k]);
+      },
+      back() {
+        if (box.hidden) return false;
+        if (!path) close();
+        else draw(parent(path), path);
+        return true;
+      },
+    };
+  })();
 
   function show(i) {
     tab = (i + SECTIONS.length) % SECTIONS.length;
@@ -330,6 +385,8 @@
     ready: apply(),
     get isOpen() { return !panel.hidden; },
     open() { panel.hidden = false; show(tab); window.__couched.focus(tabs.children[tab]); },
+    get picking() { return picker.shown; },
+    pickBack: () => picker.back(),
     close() { thumbToken++; panel.hidden = true; content.replaceChildren(); window.__couched.focus($("#gear")); },
     turn(d) { show(tab + d); window.__couched.focus(tabs.children[tab]); },
   };

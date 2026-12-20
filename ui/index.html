@@ -114,6 +114,17 @@
   .pad-text { display: flex; align-items: center; height: 1.9vw; box-sizing: border-box; padding: 0 .6vw .15vw; border-radius: .45vw; background: #4a4d57; font-size: .95vw; font-weight: 700; line-height: 1; }
   .chip { display: flex; align-items: center; gap: .6vw; }
   .chip .pad-icon { width: 1.5vw; height: 1.5vw; margin: -.2vw 0; } .chip .pad-icon + .pad-icon { margin-left: -.3vw; }
+  #picker { position: fixed; inset: 0; padding: 6vh 6vw 10vh; display: flex; flex-direction: column; background: #0b0d14; animation: slide var(--motion) ease-out; }
+  #picker[hidden] { display: none; }
+  #picker h2 { font-size: 2.4vw; font-weight: 600; }
+  #picker-path { margin: 1vh 0 3vh; font-size: 1.2vw; opacity: .6; min-height: 1.6vw; }
+  #picker-list { flex: 1; overflow-y: auto; display: grid; grid-template-columns: repeat(4, 1fr); gap: 1.2vw; align-content: start; padding: .8vw; scrollbar-width: none; }
+  .dir { all: unset; box-sizing: border-box; cursor: pointer; display: flex; align-items: center; gap: 1vw; padding: 1.4vw 1.4vw; border-radius: 1vw;
+         background: #1a1e2b; font-size: 1.3vw; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+  .dir svg { flex: none; width: 2.4vw; height: 2.4vw; }
+  .dir span { overflow: hidden; text-overflow: ellipsis; }
+  .dir.pick { grid-column: 1 / -1; justify-content: center; background: var(--accent); color: #0b0d14; font-weight: 600; }
+  #picker .note { grid-column: 1 / -1; opacity: .6; font-size: 1.2vw; }
   #quit { position: fixed; inset: 0; display: grid; place-items: center; background: rgba(5, 6, 10, .78); }
   #quit[hidden] { display: none; }
   #quit > div { padding: 3vw 4vw; border-radius: 1.6vw; background: #1a1e2b; text-align: center; box-shadow: 0 2vw 6vw #000; }
@@ -173,6 +184,12 @@
     <div id="tabs" role="tablist"></div>
     <div id="content"></div>
   </aside>
+
+  <div id="picker" role="dialog" aria-modal="true" data-t-label="Dossier films" hidden>
+    <h2 data-t>Dossier films</h2>
+    <p id="picker-path"></p>
+    <div id="picker-list"></div>
+  </div>
 
   <div id="loading"><div class="name"></div><div class="bar"><i></i></div></div>
 
@@ -248,13 +265,14 @@
     .observe(document.getElementById("settings"), { attributes: true, attributeFilter: ["hidden"] });
   window.__couchedOnBack = () => {
     if (opening) return invoke("close_service", { id: opening }); // Annule l'ouverture.
+    if (settings.pickBack()) return;
     settings.isOpen ? settings.close() : toggleQuit(quit.hidden);
   };
   window.__couchedOnX = () => {
     const id = document.activeElement?.dataset?.id;
     if (!opening && running.includes(id)) invoke("close_service", { id });
   };
-  window.__couchedOnShoulder = (d) => { if (settings.isOpen) settings.turn(d); };
+  window.__couchedOnShoulder = (d) => { if (settings.isOpen && !settings.picking) settings.turn(d); };
   document.getElementById("quit-yes").onclick = () => invoke("quit_app");
   document.getElementById("quit-no").onclick = () => toggleQuit(false);
   window.__couched.focus(document.querySelector(".tile:not([hidden])"));

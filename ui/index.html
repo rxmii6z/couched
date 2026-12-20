@@ -17,8 +17,21 @@
     font-family: "Segoe UI Variable Display", "Segoe UI", system-ui, sans-serif;
     color: #f4f5f8;
     background: #0b0d14;
-    display: flex; flex-direction: column; padding: 6vh 6vw;
   }
+  /* Accueil : les favoris. En dessous, « Toutes les apps » dépasse à peine, en transparence : Bas l'ouvre. */
+  #home { position: fixed; inset: 0; display: flex; flex-direction: column; padding: 6vh 6vw;
+          transition: transform calc(var(--motion) * 2.2) cubic-bezier(.2, .8, .2, 1), opacity calc(var(--motion) * 1.6) ease; }
+  .apps #home { transform: translateY(-25vh); opacity: 0; }
+  #apps { position: fixed; inset: 0; padding: 8vh 6vw 6vh; display: flex; flex-direction: column; gap: 3vh;
+          transform: translateY(66vh); opacity: .4; -webkit-mask-image: linear-gradient(#000, #000 12vh, transparent 22vh);
+          transition: transform calc(var(--motion) * 2.2) cubic-bezier(.2, .8, .2, 1), opacity calc(var(--motion) * 1.6) ease; }
+  .apps #apps { transform: none; opacity: 1; -webkit-mask-image: none; }
+  #apps h2 { display: flex; align-items: center; gap: .6vw; opacity: 1; }
+  #apps h2 svg { width: 1.6vw; height: 1.6vw; transition: opacity var(--motion) ease; }
+  .apps #apps h2 svg { opacity: 0; }
+  #apps .row { align-content: start; row-gap: 7vh; }
+  #apps-help { margin-top: auto; display: flex; gap: 2.5vw; opacity: .75; font-size: 1.15vw; }
+  html:not(.apps) #apps-help { visibility: hidden; }
   [hidden] { display: none !important; }
   /* Fond : image ou dégradé, animation, voile sombre. */
   #bg, #fx, #dim { position: fixed; inset: 0; z-index: -1; }
@@ -33,7 +46,7 @@
             font-size: 1vw; font-weight: 600; background: #facc15; color: #1a1300; }
   #update:focus { outline: none; }
   #time { font-size: 2.6vw; font-weight: 300; opacity: .85; font-variant-numeric: tabular-nums; }
-  main { flex: 1; display: flex; flex-direction: column; justify-content: center; gap: 2.4vh; }
+  main { flex: 1; display: flex; flex-direction: column; justify-content: center; gap: 2.4vh; padding-bottom: 12vh; }
   h2 { margin: 0; font-size: 1.5vw; font-weight: 500; opacity: .7; }
   /* Tuiles façon Android TV : logo sur la couleur du service, nom sous la tuile sélectionnée. */
   .row { display: flex; flex-wrap: wrap; gap: 1.6vw; padding-bottom: 5vh; }
@@ -59,7 +72,7 @@
   .tile:focus .label { opacity: 1; }
   .tile .name { font-size: 1.2vw; font-weight: 600; }
   .tile[data-id="films"] .logo { height: 45%; }
-  /* Ligne « Toutes les apps » : étoile sur les favoris. */
+  /* « Toutes les apps » : étoile sur les favoris. */
   #all .tile.fav::before { content: "★"; position: absolute; top: .4vw; left: .6vw; font-size: 1.2vw; color: #facc15; text-shadow: 0 0 .4vw #000; }
   .quit { --bg: linear-gradient(135deg, #2b2f3a, #161922); }
   .quit .logo { height: 40%; }
@@ -105,7 +118,7 @@
   .thumb[aria-pressed="true"]::after { content: "✓"; position: absolute; top: .4vw; right: .4vw; width: 1.5vw; height: 1.5vw; border-radius: 50%;
            display: grid; place-items: center; background: var(--accent); color: #0b0d14; text-shadow: none; }
   .note { font-size: 1vw; opacity: .65; }
-  #help > span, [data-pad], [data-pad-menu] { display: flex; align-items: center; gap: .6vw; }
+  #help > span, #apps-help > span, [data-pad], [data-pad-menu] { display: flex; align-items: center; gap: .6vw; }
   /* Le texte de cette police est dessiné un peu bas : les boutons descendent d'autant. */
   .pad-icon, .pad-text { position: relative; top: .1vw; }
   .pad-icon { display: block; overflow: visible; width: 1.9vw; height: 1.9vw; }
@@ -138,6 +151,7 @@
   <div id="bg"></div>
   <canvas id="fx" hidden></canvas>
   <div id="dim"></div>
+  <div id="home">
   <header>
     <div>
       <h1>Couched</h1>
@@ -146,14 +160,11 @@
   </header>
 
   <main>
-    <h2 data-t>Favoris</h2>
     <div class="row" id="favs">
       <button class="tile quit" data-action="quit">
         <span class="logo"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 3v8M6.3 6.6a8 8 0 1 0 11.4 0"/></svg></span><span class="label"><span class="name" data-t>Quitter</span></span>
       </button>
     </div>
-    <h2 data-t>Toutes les apps</h2>
-    <div class="row" id="all"></div>
     <div id="err"></div>
   </main>
 
@@ -161,13 +172,24 @@
     <div id="help">
     <span><span data-pad="a"></span><span data-t>Ouvrir</span></span>
     <span><span data-pad="b"></span><span id="help-back" data-t>Quitter</span></span>
-    <span id="help-fav" hidden><span data-pad="y"></span><span id="help-fav-do" data-t>Favori</span></span>
+    <span data-fav-hint hidden><span data-pad="y"></span><span data-t>Favori</span></span>
     <span id="help-close" hidden><span data-pad="x"></span><span data-t>Fermer</span></span>
     </div>
     <button id="gear" data-t-label="Réglages">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"><path d="M9.97 4.68L10.21 1.55L13.79 1.55L14.03 4.68L15.75 5.39L18.12 3.34L20.66 5.88L18.61 8.25L19.32 9.97L22.45 10.21L22.45 13.79L19.32 14.03L18.61 15.75L20.66 18.12L18.12 20.66L15.75 18.61L14.03 19.32L13.79 22.45L10.21 22.45L9.97 19.32L8.25 18.61L5.88 20.66L3.34 18.12L5.39 15.75L4.68 14.03L1.55 13.79L1.55 10.21L4.68 9.97L5.39 8.25L3.34 5.88L5.88 3.34L8.25 5.39Z"/><circle cx="12" cy="12" r="3.2"/></svg>
     </button>
   </footer>
+  </div>
+
+  <section id="apps" inert>
+    <h2><span data-t>Toutes les apps</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></h2>
+    <div class="row" id="all"></div>
+    <div id="apps-help">
+      <span><span data-pad="a"></span><span data-t>Ouvrir</span></span>
+      <span data-fav-hint hidden><span data-pad="y"></span><span data-t>Favori</span></span>
+      <span><span data-pad="b"></span><span data-t>Retour</span></span>
+    </div>
+  </section>
 
   <aside id="settings" role="dialog" aria-modal="true" data-t-label="Réglages" hidden>
     <h2 data-t>Réglages</h2>
@@ -251,12 +273,31 @@
   }
   function hints() {
     const t = document.activeElement, id = t?.dataset?.id;
-    const show = !!id && !!t.closest("#favs, #all");
-    document.getElementById("help-fav").hidden = !show;
-    if (!show) return;
-    const label = document.getElementById("help-fav-do");
-    label.dataset.t = apps.favorites().includes(id) ? "Retirer" : "Favori";
-    label.textContent = tr(label.dataset.t);
+    const show = !!id && !!t.closest("#favs, #all"), label = apps.favorites().includes(id) ? "Retirer" : "Favori";
+    for (const h of document.querySelectorAll("[data-fav-hint]")) {
+      h.hidden = !show;
+      const text = h.lastElementChild;
+      text.dataset.t = label;
+      text.textContent = tr(label);
+    }
+  }
+  // ------------------------------------------------------------ toutes les apps
+  const root = document.documentElement, homeEl = document.getElementById("home"), appsEl = document.getElementById("apps");
+  let appsOpen = false;
+  function showApps(open, focus) {
+    appsOpen = open;
+    root.classList.toggle("apps", open);
+    appsEl.inert = !open;
+    homeEl.inert = open;
+    window.__couched.focus(focus);
+  }
+  function openApps() {
+    const id = document.activeElement?.dataset?.id;
+    showApps(true, (id && allRow.querySelector(`[data-id="${id}"]`)) || allRow.firstElementChild);
+  }
+  function closeApps() {
+    const id = document.activeElement?.dataset?.id;
+    showApps(false, (id && favRow.querySelector(`[data-id="${id}"]`)) || firstTile());
   }
   document.addEventListener("focusin", hints);
   async function openApp(app) {
@@ -288,8 +329,8 @@
       this.update(state);
       if (error) err.textContent = tr("Erreur : ") + error;
       if (settings.isOpen || !quit.hidden) return;
-      const last = state.last && tile(state.last);
-      window.__couched.focus(last || firstTile());
+      const last = state.last && (appsOpen ? allRow : favRow).querySelector(`[data-id="${state.last}"]`);
+      window.__couched.focus(last || (appsOpen ? allRow.firstElementChild : firstTile()));
     },
   };
   quitTile.addEventListener("click", () => invoke("quit_app").catch((e) => (err.textContent = tr("Erreur : ") + e)));
@@ -310,11 +351,20 @@
   window.__couchedOnBack = () => {
     if (opening) return invoke("close_service", { id: opening }); // Annule l'ouverture.
     if (settings.pickBack()) return;
+    if (appsOpen && !settings.isOpen) return closeApps();
     settings.isOpen ? settings.close() : toggleQuit(quit.hidden);
   };
   window.__couchedOnX = () => {
     const id = document.activeElement?.dataset?.id;
     if (!opening && running.includes(id)) invoke("close_service", { id });
+  };
+  // Bas depuis les favoris : toutes les apps. Haut depuis leur première ligne : retour.
+  window.__couchedOnMove = (dir) => {
+    if (opening || settings.isOpen || settings.picking || !quit.hidden) return false;
+    const a = document.activeElement;
+    if (!appsOpen && dir === "down" && a?.closest("#favs")) return openApps(), true;
+    if (appsOpen && dir === "up" && a?.closest("#all") && a.offsetTop <= allRow.firstElementChild.offsetTop + 2) return closeApps(), true;
+    return false;
   };
   window.__couchedOnY = () => { if (!opening && !settings.isOpen && !settings.picking && quit.hidden) toggleFavorite(); };
   window.__couchedOnShoulder = (d) => { if (settings.isOpen && !settings.picking) settings.turn(d); };

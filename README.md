@@ -73,7 +73,7 @@ The result is in `target\release\bundle\nsis`. The script uses the Tauri CLI, wh
 
 ### Favorites
 
-The top row of the launcher shows your favorite apps. Move down to **All apps** to see every app, and press Y / △ on one to add it to your favorites or remove it. Favorites have a star in **All apps**. The quick menu shows your favorites, plus any other app that is open.
+The launcher shows only your favorite apps. **All apps** peeks out at the bottom of the screen: press down to open it, and up or B / ○ to go back. Press Y / △ on an app to add it to your favorites or remove it. Favorites have a star in **All apps**. The quick menu shows your favorites, plus any other app that is open.
 
 ### Quick menu
 

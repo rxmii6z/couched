@@ -307,6 +307,7 @@
     if (action === "start") return invoke("toggle_menu");
     if (isLauncher && action === "x") return window.__couchedOnX?.();
     if (isLauncher && action === "y") return window.__couchedOnY?.();
+    if (isLauncher && REPEATS.has(action) && window.__couchedOnMove?.(action)) return;
     if (MODE === "keys") { const k = KEYS[action]; if (k) key(k[0], k[1]); return; }
     if (isLauncher && (action === "lb" || action === "rb")) return window.__couchedOnShoulder?.(action === "lb" ? -1 : 1);
     const v = bigVideo();

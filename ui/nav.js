@@ -91,6 +91,8 @@
     idleTimer = setTimeout(fadeCursor, 3000);
   }
   addEventListener("mousedown", wakeCursor, true);
+  // Pas de menu du clic droit (Recharger, Inspecter…) : rien à y faire depuis le canapé.
+  addEventListener("contextmenu", (e) => e.preventDefault(), true);
 
   function toast(msg, ms = 1800) {
     if (!ensureUi()) return;

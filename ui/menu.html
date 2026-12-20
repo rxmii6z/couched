@@ -50,19 +50,14 @@
   window.__COUCHED_KEYBOARD = true;
 </script>
 <script src="i18n.js"></script>
+<script src="apps.js"></script>
 <script src="keyboard.js"></script>
 <script src="nav.js"></script>
 <script>
   const { t } = window.__couchedI18n;
   const $ = (s) => document.querySelector(s);
   const invoke = (c, a) => window.__TAURI_INTERNALS__.invoke(c, a);
-  const APPS = [
-    { id: "home", name: "Accueil", bg: "linear-gradient(135deg, #39415a, #1a1e2b)" },
-    { id: "netflix", name: "Netflix", bg: "linear-gradient(135deg, #3b0a0a, #b20710)" },
-    { id: "prime", name: "Prime Video", bg: "linear-gradient(135deg, #0f79af, #0a2540)" },
-    { id: "youtube", name: "YouTube", bg: "linear-gradient(135deg, #e52d27, #8e0e00)" },
-    { id: "films", name: "Films", bg: "linear-gradient(135deg, #f59e0b, #b45309)" },
-  ];
+  const HOME = { id: "home", name: "Accueil", menu: "linear-gradient(135deg, #39415a, #1a1e2b)" };
   const root = document.documentElement;
   let state = { running: [], current: null };
 
@@ -81,13 +76,14 @@
   function render(focusId) {
     let saved = {};
     try { saved = JSON.parse(localStorage.getItem("couched.settings")) || {}; } catch (e) {}
-    // Un service masqué dans les réglages n'apparaît que s'il est ouvert.
-    const shown = APPS.filter((a) => (saved["show_" + a.id] !== "off" && (a.id !== "films" || saved.films_dir)) || isRunning(a.id));
+    // L'accueil, les favoris, et les apps ouvertes même hors des favoris.
+    const favs = window.__couchedApps.favorites();
+    const shown = [HOME, ...window.__couchedApps.list.filter((a) => (favs.includes(a.id) && (a.id !== "films" || saved.films_dir)) || isRunning(a.id))];
     $("#cards").replaceChildren(...shown.map((a) => {
       const b = document.createElement("button"), name = document.createElement("span");
       b.className = "card" + (isCurrent(a.id) ? " current" : isRunning(a.id) ? " running" : "");
       b.dataset.id = a.id;
-      b.style.setProperty("--bg", a.bg);
+      b.style.setProperty("--bg", a.menu);
       name.className = "name";
       name.textContent = t(a.name);
       if (a.id === "home") b.append(house());

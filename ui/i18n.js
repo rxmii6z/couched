@@ -7,7 +7,9 @@
 
   const en = {
     // Lanceur
-    "Services": "Services",
+    "Favoris": "Favorites",
+    "Toutes les apps": "All apps",
+    "Favori": "Favorite",
     "Quitter": "Quit",
     "Retour": "Back",
     "Quitter Couched ?": "Quit Couched?",

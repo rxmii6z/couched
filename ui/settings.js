@@ -48,10 +48,6 @@
       ["date", "Date", "choice", "off", ONOFF],
       ["help", "Aide", "choice", "on", ONOFF],
       ["updates", "Mises à jour", "choice", "on", ONOFF],
-      ["show_netflix", "Netflix", "choice", "on", ONOFF],
-      ["show_prime", "Prime Video", "choice", "on", ONOFF],
-      ["show_youtube", "YouTube", "choice", "on", ONOFF],
-      ["show_films", "Films", "choice", "on", ONOFF],
       ["films_dir", "Dossier films", "folder", ""],
     ]],
     ["Commandes", [
@@ -141,15 +137,13 @@
     $("h1").textContent = S.title;
     $("#help").style.visibility = S.help === "on" ? "" : "hidden";
     window.__couchedUpdate?.set(S.updates === "on");
-    for (const id of ["netflix", "prime", "youtube", "films"]) $(`.tile[data-id="${id}"]`).hidden = S["show_" + id] === "off";
-    if (!S.films_dir) $('.tile[data-id="films"]').hidden = true;
     tick();
     window.__couchedFx.set(S.fx, +S.fxSpeed, S.accent);
     window.__couched.setPrefs(prefs());
     invoke("set_prefs", { prefs: prefs() }).catch(() => {});
     const shown = !changed || changed === "wallpaper" ? wallpaper() : null;
     if (!changed || changed === "mouse") invoke("set_pointer_speed", { percent: +S.mouse }).catch(() => {});
-    if (changed === "lang") relabel();
+    if (changed === "lang") { relabel(); window.__couchedOnLang?.(); }
     return shown;
   }
 
@@ -285,7 +279,7 @@
       dir: '<svg viewBox="0 0 24 24" fill="currentColor" opacity=".85"><path d="M3 6a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg>',
       ok: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6"><path d="M5 12l5 5 9-10"/></svg>',
     };
-    let key = null, from = null, path = "", token = 0;
+    let key = null, from = null, path = "", token = 0, done = null;
     const isDrive = (p) => /^[A-Z]:\\?$/i.test(p);
     const parent = (p) => (isDrive(p) ? "" : p.replace(/[\\/]+$/, "").replace(/[\\/][^\\/]*$/, "") || "").replace(/^([A-Z]:)$/i, "$1\\");
     const KINDS = { disk: "Disque", usb: "USB", network: "Réseau", optical: "DVD" };
@@ -308,7 +302,7 @@
       where.textContent = p || "";
       list.replaceChildren();
       list.scrollTop = 0;
-      let first = p ? row("ok", t("Choisir"), "pick", () => { set(key, path); close(); }) : null, target = null;
+      let first = p ? row("ok", t("Choisir"), "pick", () => { set(key, path); close(true); }) : null, target = null;
       for (const d of dirs || []) {
         const b = p ? row("dir", d.name, "", () => draw(d.path))
           : row(ICON[d.kind] ? d.kind : "disk", d.label || d.name, "drive", () => draw(d.path), [d.label && d.name, t(KINDS[d.kind] || "Disque")].filter(Boolean).join(" · "));
@@ -319,19 +313,23 @@
       if (!dirs || !dirs.length) list.append(el("p", "note", t(dirs ? "Aucun dossier" : "Accès refusé")));
       window.__couched.focus(target || first || list);
     }
-    function close() {
+    function close(chosen = false) {
       token++;
       box.hidden = true;
       list.replaceChildren();
-      show(tab);
-      window.__couched.focus(content.querySelector(`[data-key-folder="${key}"]`) || from);
-      key = null;
+      // Ouvert depuis les réglages : on y revient. Sinon (tuile Films), on rend la main.
+      if (!panel.hidden) show(tab);
+      window.__couched.focus((!panel.hidden && content.querySelector(`[data-key-folder="${key}"]`)) || from);
+      const then = done;
+      key = done = null;
+      then?.(chosen);
     }
     return {
       get shown() { return !box.hidden; },
-      open(k, button) {
+      open(k, button, then) {
         key = k;
         from = button;
+        done = then || null;
         path = "";
         box.hidden = false;
         // On repart du dossier déjà choisi, s'il existe encore.
@@ -393,6 +391,9 @@
     get isOpen() { return !panel.hidden; },
     open() { panel.hidden = false; show(tab); window.__couched.focus(tabs.children[tab]); },
     get picking() { return picker.shown; },
+    get: (k) => S[k],
+    // Choix d'un dossier hors des réglages ; `then(choisi)` à la fermeture.
+    pickFolder: (k, from, then) => picker.open(k, from, then),
     pickBack: () => picker.back(),
     close() { thumbToken++; panel.hidden = true; content.replaceChildren(); window.__couched.focus($("#gear")); },
     turn(d) { show(tab + d); window.__couched.focus(tabs.children[tab]); },

@@ -43,6 +43,7 @@ flowchart TD
 | `src/splash.rs` | The loading screen shown while WebView2 starts |
 | `ui/index.html` | The launcher and its quit dialog |
 | `ui/menu.html` | The quick menu |
+| `ui/apps.js` | The list of apps and the favorites, shared by the launcher and the quick menu |
 | `ui/settings.js` | The settings panel, saving and applying settings |
 | `ui/i18n.js` | The translations |
 | `ui/update.js` | Checks GitHub for a newer release |
@@ -206,31 +207,21 @@ To release a new version, change the number in both `Cargo.toml` and `tauri.conf
 
 ## Adding a service
 
-This example adds Twitch.
+Twitch was added this way.
 
 1. **Open it.** Add a line to the `service` function in `src/apps.rs`:
 
    ```rust
-   "twitch" => Service { url: "https://www.twitch.tv/", ua: None, mode: "spatial", extensions: false },
+   "twitch" => Service { url: "https://www.twitch.tv/", local: false, ua: None, mode: "spatial", extensions: false },
    ```
 
    `ua` is the user agent (`None` for the default).
 
-2. **Add it to the quick menu.** Add a line to `APPS` in `ui/menu.html`.
+2. **Show it.** Add an entry to `APPS` in `ui/apps.js`: its id, name, tile background, quick-menu background and logo. The launcher and the quick menu both build their tiles from this list. The new app appears in **All apps**; users add it to their favorites with Y / △. To make it a favorite by default, add its id to `DEFAULT`, which only applies to people who have never changed their favorites.
 
-3. **Add a tile** in `ui/index.html`, next to the others:
+3. **Allow it to return home and open the quick menu.** Add its domain, such as `"https://*.twitch.tv"`, to the `urls` in `capabilities/services.json`.
 
-   ```html
-   <button class="tile tw" data-id="twitch">
-     <span class="glyph">▶</span><span class="name">Twitch</span><span class="tag">Live</span>
-   </button>
-   ```
-
-   Give it a color in the `<style>` block: `.tw { --bg: linear-gradient(135deg, #9146ff, #3b1d73); }`. The row has room for four tiles at the current size, so a fifth one makes them shrink. To let users hide the tile, add `["show_twitch", "Afficher Twitch", "choice", "on", ONOFF]` to the `Accueil` section of `ui/settings.js`, its translation to `ui/i18n.js`, and `twitch` to the list of services in `apply()`.
-
-4. **Allow it to return home and open the quick menu.** Add `"https://*.twitch.tv"` to the `urls` in `capabilities/services.json`.
-
-5. **Check the video player.** By default, any video covering more than half the screen switches to the video controls. If the site plays large previews in the background, add a rule to `bigVideo()` in `ui/nav.js`, as Netflix and Prime Video do.
+4. **Check the video player.** By default, any video covering more than half the screen switches to the video controls. If the site plays large previews in the background, add a rule to `bigVideo()` in `ui/nav.js`, as Netflix and Prime Video do.
 
 The HTML and JavaScript files are embedded in the executable, so rebuild after each change.
 

@@ -52,6 +52,7 @@ fn service(id: &str) -> Option<Service> {
         "youtube" => Service { url: "https://www.youtube.com/tv", local: false, ua: Some(TV_UA), mode: "keys", extensions: true },
         "netflix" => Service { url: "https://www.netflix.com/browse", local: false, ua: None, mode: "spatial", extensions: false },
         "prime" => Service { url: "https://www.primevideo.com/", local: false, ua: None, mode: "spatial", extensions: false },
+        "twitch" => Service { url: "https://www.twitch.tv/", local: false, ua: None, mode: "spatial", extensions: false },
         "films" => Service { url: "films.html", local: true, ua: None, mode: "spatial", extensions: false },
         _ => return None,
     })

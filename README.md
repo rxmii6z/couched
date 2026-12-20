@@ -1,6 +1,6 @@
 # Couched
 
-Couched turns a Windows PC into a living-room media box you can control entirely with a game controller. It opens Netflix, Prime Video and YouTube full screen, and adds controller navigation, an on-screen keyboard and a touchpad mouse on top of them.
+Couched turns a Windows PC into a living-room media box you can control entirely with a game controller. It opens Netflix, Prime Video, YouTube and Twitch full screen, and adds controller navigation, an on-screen keyboard and a touchpad mouse on top of them.
 
 It is built with Rust, [Tauri 2](https://tauri.app) and WebView2.
 
@@ -10,7 +10,7 @@ It is built with Rust, [Tauri 2](https://tauri.app) and WebView2.
 
 ## Features
 
-- **Full-screen launcher** in the style of Android TV, with one tile per service.
+- **Full-screen launcher** in the style of Android TV: your favorite apps on top, every app below.
 - **Controller navigation on ordinary websites.** Couched moves a highlight between links and buttons, so you can browse Netflix and Prime Video without a mouse.
 - **YouTube's TV interface**, with the controller translated into remote-control keys.
 - **On-screen keyboard** (AZERTY or QWERTY) for searching and signing in.
@@ -67,8 +67,13 @@ The result is in `target\release\bundle\nsis`. The script uses the Tauri CLI, wh
 | Menu, or View + Menu | PS button, or Options | Open or close the quick menu |
 | Hold B | Hold ○ | Return to the launcher and keep the app open |
 | X | □ | In the launcher and quick menu: close the highlighted app |
+| Y | △ | In the launcher: add the highlighted app to your favorites, or remove it |
 | LB / RB | L1 / R1 | Scroll up / down |
 | – | Touchpad | Move the mouse. Press the pad to click |
+
+### Favorites
+
+The top row of the launcher shows your favorite apps. Move down to **All apps** to see every app, and press Y / △ on one to add it to your favorites or remove it. Favorites have a star in **All apps**. The quick menu shows your favorites, plus any other app that is open.
 
 ### Quick menu
 
@@ -95,7 +100,7 @@ The same controls work in **Movies**, your own films.
 
 ### Your movies
 
-Choose the folder in **Settings → Home → Movies folder**, with the controller: pick a drive, open folders, then select **Choose**. A **Movies** tile appears on the home screen.
+Open the **Movies** app, or go to **Settings → Home → Movies folder** and select **Browse**. Pick a drive, open folders, then select **Choose**. B / ○ goes up one folder. Each drive shows its name and type: disk, USB, network or DVD.
 
 - Couched finds video files up to four folders deep and skips files under 50 MB, such as trailers and extras.
 - It guesses each title and year from the file name, or from the folder name when the file is called `movie.mkv` or similar, then looks the movie up on Wikipedia. The summary is in French when the French article exists.
@@ -130,7 +135,7 @@ Select the gear at the bottom right of the launcher. Changes apply immediately a
 | **Background** | Wallpaper, dimming, blur |
 | **Animations** | Animated background (stars by default, aurora, bubbles, snow, or none), its speed, the effect on the selected tile, transition speed |
 | **Appearance** | Highlight color, tile style, tile size, corners |
-| **Home** | Language, auto start, title, clock, date, button hints, update check, which tiles are shown, the folder that holds your movies |
+| **Home** | Language, auto start, title, clock, date, button hints, update check, the folder that holds your movies |
 | **Controls** | Navigation sounds, touchpad mouse speed, pointer size, Xbox or PlayStation button symbols, AZERTY or QWERTY keyboard |
 
 LB / RB (L1 / R1) switch tabs, and B / ○ closes the panel. **Reset everything** restores the defaults, except for starting with Windows.

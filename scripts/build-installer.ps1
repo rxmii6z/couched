@@ -28,7 +28,10 @@ if (-not (Test-Path ffmpeg\ffmpeg.exe)) {
     Copy-Item (Join-Path $root.FullName 'LICENSE') ffmpeg\LICENSE.txt
     Remove-Item $zip, $tmp -Recurse -Force
 }
-$extra = '{"bundle":{"resources":{"ffmpeg/ffmpeg.exe":"ffmpeg/ffmpeg.exe","ffmpeg/LICENSE.txt":"ffmpeg/LICENSE.txt"}}}'
+# Ajout aux ressources de tauri.conf.json, dans un fichier : PowerShell retire les guillemets d'un JSON passé en argument.
+$extra = 'target\ffmpeg.conf.json'
+New-Item -ItemType Directory -Force target | Out-Null
+'{"bundle":{"resources":{"ffmpeg/ffmpeg.exe":"ffmpeg/ffmpeg.exe","ffmpeg/LICENSE.txt":"ffmpeg/LICENSE.txt"}}}' | Set-Content $extra -Encoding ascii
 
 npx --yes '@tauri-apps/cli@2.13.1' build --ci --config $extra
 if ($LASTEXITCODE) { exit $LASTEXITCODE }

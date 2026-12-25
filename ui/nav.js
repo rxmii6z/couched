@@ -11,6 +11,7 @@
   const isNetflix = /netflix\.com$/.test(location.hostname);
   const isPrime = /(^|\.)primevideo\.com$/.test(location.hostname) ||
     (/(^|\.)amazon\.(com|fr)$/.test(location.hostname) && location.pathname.includes("/video"));
+  const isYouTube = /(^|\.)youtube\.com$/.test(location.hostname);
   const isLauncher = !!window.__COUCHED_KEYBOARD;
   const kb = window.__couchedKb;
   const i18n = window.__couchedI18n, { t } = i18n;
@@ -29,26 +30,26 @@
   const cursorPx = () => Math.min(prefs.cursor, Math.floor(128 / devicePixelRatio));
   const cursor = () => "data:image/svg+xml," + encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" width="${cursorPx()}" height="${cursorPx()}" ` +
     'viewBox="0 0 64 64"><path d="M6 4v48l12-11 8 19 10-4-8-19h17z" fill="#fff" stroke="#111" stroke-width="4" stroke-linejoin="round"/></svg>');
-  let ring, toastEl, toastTimer;
+  let ring, toastEl, toastTimer, sheet = null;
+  function css() {
+    const tip = Math.round((cursorPx() / 64) * 5);
+    return `
+      #couched-ring{position:fixed;box-sizing:border-box;pointer-events:none;z-index:2147483647;border:4px solid ${prefs.accent};border-radius:10px;
+        box-shadow:0 0 0 3px rgba(0,0,0,.55),0 0 28px ${prefs.accent}8c;transition:all ${prefs.motion}ms ease;display:none}
+      #couched-toast{position:fixed;left:50%;bottom:7vh;transform:translateX(-50%);z-index:2147483647;
+        background:rgba(15,15,20,.92);color:#fff;font:600 22px/1.45 "Segoe UI",system-ui,sans-serif;padding:14px 26px;
+        border-radius:14px;pointer-events:none;opacity:0;transition:opacity .25s;white-space:pre-line;text-align:center}
+      html, html *{cursor:url("${cursor()}") ${tip} ${tip},auto!important}
+      html.couched-pad, html.couched-pad *, html.couched-idle, html.couched-idle *{cursor:none!important}
+      #couched-ghost{position:fixed;pointer-events:none;z-index:2147483647;opacity:0}
+      html::-webkit-scrollbar, body::-webkit-scrollbar{display:none!important}`;
+  }
   function ensureUi() {
     const root = document.documentElement;
     if (!root) return false;
-    if (!document.getElementById("couched-style")) {
-      const st = document.createElement("style");
-      st.id = "couched-style";
-      const tip = Math.round((cursorPx() / 64) * 5);
-      st.textContent = `
-        #couched-ring{position:fixed;box-sizing:border-box;pointer-events:none;z-index:2147483647;border:4px solid ${prefs.accent};border-radius:10px;
-          box-shadow:0 0 0 3px rgba(0,0,0,.55),0 0 28px ${prefs.accent}8c;transition:all ${prefs.motion}ms ease;display:none}
-        #couched-toast{position:fixed;left:50%;bottom:7vh;transform:translateX(-50%);z-index:2147483647;
-          background:rgba(15,15,20,.92);color:#fff;font:600 22px/1.45 "Segoe UI",system-ui,sans-serif;padding:14px 26px;
-          border-radius:14px;pointer-events:none;opacity:0;transition:opacity .25s;white-space:pre-line;text-align:center}
-        html, html *{cursor:url("${cursor()}") ${tip} ${tip},auto!important}
-        html.couched-pad, html.couched-pad *, html.couched-idle, html.couched-idle *{cursor:none!important}
-        #couched-ghost{position:fixed;pointer-events:none;z-index:2147483647;opacity:0}
-        html::-webkit-scrollbar, body::-webkit-scrollbar{display:none!important}`;
-      root.appendChild(st);
-    }
+    // Pas de balise <style> : YouTube, entre autres, les interdit (CSP). Une feuille construite passe partout.
+    if (!sheet) { sheet = new CSSStyleSheet(); sheet.replaceSync(css()); }
+    if (!document.adoptedStyleSheets.includes(sheet)) document.adoptedStyleSheets = [...document.adoptedStyleSheets, sheet];
     if (!ring || !ring.isConnected) { ring = document.createElement("div"); ring.id = "couched-ring"; root.appendChild(ring); }
     if (!toastEl || !toastEl.isConnected) { toastEl = document.createElement("div"); toastEl.id = "couched-toast"; root.appendChild(toastEl); }
     return true;
@@ -57,7 +58,7 @@
     Object.assign(prefs, p);
     i18n.set(prefs.lang);
     if (kb) kb.layout = prefs.keyboard;
-    document.getElementById("couched-style")?.remove();
+    sheet?.replaceSync(css());
     ensureUi();
     drawHints();
   }
@@ -121,21 +122,29 @@
   const scope = () => [...document.querySelectorAll('[aria-modal="true"]')].filter((d) => d.getBoundingClientRect().width > 0).pop() || document;
   const candidates = () => [...scope().querySelectorAll(SEL)].filter((e) => e !== cur && usable(e));
 
+  let ringAt = "";
   function drawRing() {
-    if (!ensureUi()) return;
-    if (!cur || !cur.isConnected || MODE !== "spatial" || kb?.isOpen || window.__couchedPlayer?.active) { ring.style.display = "none"; return; }
-    const r = cur.getBoundingClientRect();
+    if (document.hidden || !ensureUi()) return;
+    if (!cur || !cur.isConnected || kb?.isOpen || window.__couchedPlayer?.active) { ringAt = ""; ring.style.display = "none"; return; }
+    const r = cur.getBoundingClientRect(), at = [r.left, r.top, r.width, r.height].join();
+    // Rien n'a bougé : on ne redessine pas.
+    if (at === ringAt && ring.style.display === "block") return;
+    ringAt = at;
     Object.assign(ring.style, {
       borderRadius: Math.min((parseFloat(getComputedStyle(cur).borderTopLeftRadius) || 4) + 6, r.height / 2 + 6) + "px",
       display: "block", left: r.left - 6 + "px", top: r.top - 6 + "px", width: r.width + 12 + "px", height: r.height + 12 + "px",
     });
   }
-  setInterval(drawRing, 100);
-  addEventListener("scroll", drawRing, true);
+  // En mode "keys" (YouTube), la page montre elle-même sa sélection.
+  if (MODE === "spatial") {
+    setInterval(drawRing, 100);
+    addEventListener("scroll", drawRing, true);
+  }
 
   function setFocus(el) {
     if (!el) return;
     cur = el;
+    ringAt = "";
     try { el.focus({ preventScroll: true }); } catch (e) {}
     // Déclenche les effets de survol (aperçus Netflix, etc.).
     el.dispatchEvent(new MouseEvent("mouseover", { bubbles: true }));
@@ -156,8 +165,9 @@
     if (!cur || !cur.isConnected || !usable(cur)) return setFocus(initial());
     const a = cur.getBoundingClientRect();
     const acx = a.left + a.width / 2, acy = a.top + a.height / 2;
-    let best = null, bestScore = Infinity;
-    for (const e of candidates()) {
+    const found = [];
+    for (const e of scope().querySelectorAll(SEL)) {
+      if (e === cur) continue;
       const b = e.getBoundingClientRect();
       const bcx = b.left + b.width / 2, bcy = b.top + b.height / 2;
       let main, cross, overlap;
@@ -172,9 +182,10 @@
         overlap = Math.min(a.right, b.right) - Math.max(a.left, b.left) > 0;
         cross = Math.abs(bcx - acx);
       }
-      const score = main + (overlap ? cross * 0.3 : cross * 2 + 200);
-      if (score < bestScore) { bestScore = score; best = e; }
+      found.push([main + (overlap ? cross * 0.3 : cross * 2 + 200), e]);
     }
+    // Du mieux placé au moins bien : la vérification complète (styles calculés) s'arrête au premier utilisable.
+    const best = found.sort((x, y) => x[0] - y[0]).find(([, e]) => usable(e))?.[1];
     if (best) return setFocus(best);
 
     // Bout de rangée : flèche « suivant » des carrousels.
@@ -373,6 +384,7 @@
     const t = e.target.closest && e.target.closest(SEL);
     if (!t || t === cur || !usable(t)) return;
     cur = t;
+    ringAt = "";
     // Dans le lanceur, l'effet de la tuile suit aussi (sauf dans la liste des réglages, qui défilerait sous la souris).
     if (isLauncher && !t.closest("#content")) t.focus({ preventScroll: true });
     drawRing();
@@ -380,6 +392,11 @@
   addEventListener("click", (e) => {
     if (MODE === "spatial" && e.isTrusted && kb?.isText(e.target)) { cur = e.target; kb.open(e.target, psButtons()); }
   }, true);
+
+  // Après une heure sans appui, YouTube TV met en pause et demande « Poursuivre la lecture ? » ; répondre oui
+  // laisse souvent un écran noir ou change de vidéo. Tant qu'une vidéo joue, on renouvelle la date du dernier
+  // appui (`_lact`, lue par YouTube) : la question n'est jamais posée.
+  if (isYouTube) addEventListener("timeupdate", () => { if (window._lact) window._lact = Date.now(); }, true);
 
   // YouTube TV propose de quitter : fermer la page ramène à l'accueil.
   if (!isLauncher) window.close = closeApp;
@@ -409,15 +426,19 @@
     document.querySelectorAll("[data-pad-menu]").forEach((x) => x.replaceChildren(kb.icon(ps ? "ps" : "start", ps)));
   }
   const state = {};
+  let away = false;
   const loadedAt = performance.now();
   function poll() {
     // Une fenêtre en arrière-plan (ex. le lanceur derrière Netflix) ne doit pas réagir.
     // Au retour, un bouton encore enfoncé ne compte pas tant qu'il n'a pas été relâché.
     if (!document.hasFocus()) {
+      if (away) return;
+      away = true;
       for (const n of BUTTONS) state[n] = { down: true, held: true, next: Infinity, since: 0 };
       state.home = true;
       return;
     }
+    away = false;
     const pressed = {};
     for (const p of getPads()) {
       if (!p || !p.connected) continue;

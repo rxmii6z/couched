@@ -18,6 +18,7 @@ It is built with Rust, [Tauri 2](https://tauri.app) and WebView2.
 - **Touchpad mouse** for DualShock 4 and DualSense controllers, with a large pointer you can see from the couch.
 - **A way home from any page**: press the PS button, or hold B / ○.
 - **Your own movies**: choose a folder, and Couched shows your movies with their poster, title and summary from Wikipedia, and plays them.
+- **No "Continue watching?" on YouTube**: videos keep playing, even after an hour without touching the controller.
 - **No ads on YouTube**, thanks to the included [uBlock Origin](https://github.com/gorhill/uBlock).
 - **English and French interface**, chosen from your Windows language.
 

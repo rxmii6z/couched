@@ -111,6 +111,10 @@ fn spawn_gamepad_thread(app: AppHandle) {
         };
         let mut combo_down = false;
         loop {
+            // Dort jusqu'au prochain appui, au lieu de regarder la manette 60 fois par seconde.
+            if gilrs.next_event_blocking(Some(Duration::from_secs(5))).is_none() {
+                continue;
+            }
             while gilrs.next_event().is_some() {}
             let combo = gilrs
                 .gamepads()
@@ -119,7 +123,6 @@ fn spawn_gamepad_thread(app: AppHandle) {
                 menu(&app, false);
             }
             combo_down = combo;
-            thread::sleep(Duration::from_millis(16));
         }
     });
 }

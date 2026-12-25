@@ -64,6 +64,10 @@ flowchart TD
 
 YouTube only serves its TV interface to televisions, so that window uses a smart TV user agent. The other services have no public TV website, which is why they need `spatial` mode.
 
+YouTube TV pauses after an hour without input and asks whether to continue; answering often leaves a black screen. While a video plays, `nav.js` refreshes `window._lact`, the time of the last input that YouTube reads, so the question never appears.
+
+The styles added by `nav.js` use a constructed stylesheet (`adoptedStyleSheets`). Some sites, including YouTube, block `<style>` elements with their Content Security Policy.
+
 ## Switching between apps
 
 `apps.rs` keeps track of the service on screen (`current`) and the one still loading (`pending`).
@@ -214,7 +218,7 @@ Twitch was added this way.
 1. **Open it.** Add a line to the `service` function in `src/apps.rs`:
 
    ```rust
-   "twitch" => Service { url: "https://www.twitch.tv/", local: false, ua: None, mode: "spatial", extensions: false },
+   "twitch" => site("https://www.twitch.tv/"),
    ```
 
    `ua` is the user agent (`None` for the default).

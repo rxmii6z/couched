@@ -427,7 +427,8 @@
     if (dur()) { seekTo(((e.clientX - r.left) / r.width) * dur()); showUi(); }
   });
 
-  for (const ev of ["timeupdate", "progress", "durationchange"]) video.addEventListener(ev, render);
+  // Commandes cachées : rien à redessiner.
+  for (const ev of ["timeupdate", "progress", "durationchange"]) video.addEventListener(ev, () => { if (playerEl.classList.contains("ui")) render(); });
   video.addEventListener("play", showUi);
   // Pause (bouton, changement d'app) : position enregistrée tout de suite.
   video.addEventListener("pause", () => { remember(true); showUi(); });

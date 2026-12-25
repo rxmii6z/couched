@@ -47,20 +47,25 @@ struct Service {
     extensions: bool,
 }
 
+/// Site ordinaire : navigation à la manette gérée par Couched.
+const fn site(url: &'static str) -> Service {
+    Service { url, local: false, ua: None, mode: "spatial", extensions: false }
+}
+
 fn service(id: &str) -> Option<Service> {
     Some(match id {
-        "youtube" => Service { url: "https://www.youtube.com/tv", local: false, ua: Some(TV_UA), mode: "keys", extensions: true },
-        "netflix" => Service { url: "https://www.netflix.com/browse", local: false, ua: None, mode: "spatial", extensions: false },
-        "prime" => Service { url: "https://www.primevideo.com/", local: false, ua: None, mode: "spatial", extensions: false },
-        "twitch" => Service { url: "https://www.twitch.tv/", local: false, ua: None, mode: "spatial", extensions: false },
-        "disney" => Service { url: "https://www.disneyplus.com/", local: false, ua: None, mode: "spatial", extensions: false },
-        "crunchyroll" => Service { url: "https://www.crunchyroll.com/", local: false, ua: None, mode: "spatial", extensions: false },
-        "canal" => Service { url: "https://www.canalplus.com/", local: false, ua: None, mode: "spatial", extensions: false },
-        "hbomax" => Service { url: "https://play.hbomax.com/", local: false, ua: None, mode: "spatial", extensions: false },
-        "appletv" => Service { url: "https://tv.apple.com/", local: false, ua: None, mode: "spatial", extensions: false },
-        "paramount" => Service { url: "https://www.paramountplus.com/", local: false, ua: None, mode: "spatial", extensions: false },
-        "adn" => Service { url: "https://animationdigitalnetwork.com/", local: false, ua: None, mode: "spatial", extensions: false },
-        "films" => Service { url: "films.html", local: true, ua: None, mode: "spatial", extensions: false },
+        "youtube" => Service { ua: Some(TV_UA), mode: "keys", extensions: true, ..site("https://www.youtube.com/tv") },
+        "netflix" => site("https://www.netflix.com/browse"),
+        "prime" => site("https://www.primevideo.com/"),
+        "twitch" => site("https://www.twitch.tv/"),
+        "disney" => site("https://www.disneyplus.com/"),
+        "crunchyroll" => site("https://www.crunchyroll.com/"),
+        "canal" => site("https://www.canalplus.com/"),
+        "hbomax" => site("https://play.hbomax.com/"),
+        "appletv" => site("https://tv.apple.com/"),
+        "paramount" => site("https://www.paramountplus.com/"),
+        "adn" => site("https://animationdigitalnetwork.com/"),
+        "films" => Service { local: true, ..site("films.html") },
         _ => return None,
     })
 }

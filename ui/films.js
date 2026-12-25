@@ -215,7 +215,13 @@
   function seekTo(at) {
     at = Math.min(Math.max(0, at), Math.max(0, dur() - 1));
     if (source.direct) video.currentTime = at;
-    else { const paused = video.paused; startAt(at); spinner(true); if (paused) video.addEventListener("playing", () => video.pause(), { once: true }); }
+    else {
+      const paused = video.paused, token = playToken;
+      startAt(at);
+      spinner(true);
+      // Le flux repart en lecture : on le remet en pause, sauf si on est passé à un autre film entre-temps.
+      if (paused) video.addEventListener("playing", () => { if (token === playToken) video.pause(); }, { once: true });
+    }
   }
   // La lecture directe a échoué (image ou son illisible) : on passe au flux converti, au même endroit.
   async function convert() {

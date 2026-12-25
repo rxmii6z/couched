@@ -1,6 +1,6 @@
 {
   "productName": "Couched",
-  "version": "0.2.0",
+  "version": "0.2.1",
   "identifier": "dev.couched.launcher",
   "build": {
     "frontendDist": "ui"
